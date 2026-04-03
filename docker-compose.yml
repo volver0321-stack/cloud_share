@@ -1,3 +1,5 @@
+version: "3.9"
+
 services:
   frontend:
     image: node:20
@@ -16,19 +18,22 @@ services:
     working_dir: /app
     volumes:
       - ./backend:/app
-      - /app/target
     ports:
       - "8080:8080"
     depends_on:
       - mongo
-    command: sh -c "./mvnw spring-boot:run"
+    command: mvn spring-boot:run
 
   mongo:
     image: mongo:7
+    container_name: mongo
     ports:
       - "27017:27017"
     volumes:
-      - mongo_data:/data/db
+      - mongo-data:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: password
 
 volumes:
-  mongo_data:
+  mongo-data:
