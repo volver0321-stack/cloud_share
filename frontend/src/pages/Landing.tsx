@@ -4,22 +4,34 @@ import FeaturesSection from '@/components/landing/FeaturesSection';
 import FooterSection from '@/components/landing/FooterSection';
 import HeroSection from '@/components/landing/HeroSection';
 import PricingSection from '@/components/landing/PricingSection';
-import TestimonialsSection from '@/components/landing/TestimonialsSection';
+import { useClerk, useUser } from '@clerk/react';
+import { useNavigate } from 'react-router-dom';
 
-const Loading = () => {
-  return (
+const Landing = () => {
+  const clerk = useClerk();
+  const { isSignedIn } = useUser();
+  const navigate = useNavigate();
+
+  return ( 
     <>
       <div className="landing-page bg-background">
         {/* Hero section */}
-        <HeroSection />
+        <HeroSection
+          isSignedIn={!!isSignedIn}
+          openDashboard={() => navigate('/dashboard')}
+          openSignIn={() => clerk.openSignIn()}
+          openSignUp={() => clerk.openSignUp()}
+        />
         {/* Futures section */}
         <FeaturesSection features={features} />
         {/* Pricing section */}
         <PricingSection pricingPlans={pricingPlans} />
-        {/* Testimonials section */}
-        <TestimonialsSection />
         {/* CTA section */}
-        <CtaSection />
+        <CtaSection
+          isSignedIn={!!isSignedIn}
+          openDashboard={() => navigate('/dashboard')}
+          openSignUp={() => clerk.openSignUp()}
+        />
         {/* Footer section */}
         <FooterSection />
       </div>
@@ -27,4 +39,4 @@ const Loading = () => {
   );
 };
 
-export default Loading;
+export default Landing;

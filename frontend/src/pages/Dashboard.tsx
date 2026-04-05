@@ -1,9 +1,11 @@
-import React from "react";
+import { UserButton } from '@clerk/react';
+import React from 'react';
 
 const Dashboard = () => {
   return (
     <div>
-      <div>Dashboard</div>
+      <UserButton />
+      aaaaa
     </div>
   );
 };
