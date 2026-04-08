@@ -13,8 +13,9 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+
     @ExceptionHandler(DuplicateKeyException.class)
-    public ResponseEntity<?> handleDuplicateEmailException(DuplicateKeyException ex){
+    public ResponseEntity<?> handleDuplicateEmailException(DuplicateKeyException ex) {
         Map<String, Object> data = new HashMap<>();
         data.put("status", HttpStatus.CONFLICT.value());
         data.put("message", "Email already exists");
