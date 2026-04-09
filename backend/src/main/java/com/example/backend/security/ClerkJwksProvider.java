@@ -1,10 +1,11 @@
 package com.example.backend.security;
 
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+
 
 import java.net.URL;
 import java.security.PublicKey;
@@ -32,7 +33,6 @@ public class ClerkJwksProvider {
 
     private void refreshKeys() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
-        ObjectMapper
         JsonNode jwks = mapper.readTree(new URL(jwksUrl));
 
         JsonNode keys = jwks.get("keys");

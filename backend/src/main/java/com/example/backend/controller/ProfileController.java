@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class ProfileController {
 
+
     private final ProfileService profileService;
 
     @PostMapping("/register")
