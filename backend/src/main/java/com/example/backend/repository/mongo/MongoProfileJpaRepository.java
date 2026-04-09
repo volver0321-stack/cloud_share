@@ -1,0 +1,13 @@
+package com.example.backend.repository.mongo;
+
+import com.example.backend.document.ProfileDocument;
+import org.springframework.data.mongodb.repository.MongoRepository;
+
+import java.util.Optional;
+
+public interface MongoProfileJpaRepository extends MongoRepository<ProfileDocument, String> {
+    Optional<ProfileDocument> findByEmail(String email);
+    Optional<ProfileDocument> findByClerkId(String clerkId);
+    boolean existsByClerkId(String clerkId);
+    void deleteByClerkId(String clerkId);
+}
