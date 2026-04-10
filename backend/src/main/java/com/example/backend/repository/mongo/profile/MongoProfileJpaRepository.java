@@ -1,4 +1,4 @@
-package com.example.backend.repository.mongo;
+package com.example.backend.repository.mongo.profile;
 
 import com.example.backend.document.ProfileDocument;
 import org.springframework.data.mongodb.repository.MongoRepository;

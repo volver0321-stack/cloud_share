@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-@Profile("dev")
+
 public class ClerkJwksProvider {
 
     private static final long CACHE_TTL = 3600000; //1 hour

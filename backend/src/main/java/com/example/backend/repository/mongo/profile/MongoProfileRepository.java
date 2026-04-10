@@ -1,4 +1,4 @@
-package com.example.backend.repository.mongo;
+package com.example.backend.repository.mongo.profile;
 
 import com.example.backend.domain.Profile;
 import com.example.backend.mapper.ProfileMapper;
