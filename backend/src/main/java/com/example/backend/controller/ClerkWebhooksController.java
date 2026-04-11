@@ -2,56 +2,68 @@ package com.example.backend.controller;
 
 
 import com.example.backend.dto.ProfileDTO;
+import com.example.backend.mapper.ClerkUserMapper;
 import com.example.backend.service.ProfileService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.svix.Webhook;
+import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.http.HttpHeaders;
+import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/webhooks")
 @RequiredArgsConstructor
+@Slf4j
 public class ClerkWebhooksController {
 
+    private final ProfileService profileService;
+    private final ClerkUserMapper clerkUserMapper;
+    private final ObjectMapper objectMapper;
     @Value("${clerk.web.hook.secret}")
     private String webhookSecret;
 
-    private final ProfileService profileService;
-
-
     @PostMapping("/clerk")
-
     public ResponseEntity<?> handleClerkWebhook(@RequestHeader("svix-id") String svixid,
-                                                @RequestHeader("svx-timestamp") String svixTimeStamp,
+                                                @RequestHeader("svix-timestamp") String svixTimeStamp,
                                                 @RequestHeader("svix-signature") String svixSignature,
                                                 @RequestBody String payload) {
         try {
+            log.info("Received Clerk webhook: svixId={}", svixid);
             boolean isValid = verifyWebhookSignature(svixid, svixTimeStamp, svixSignature, payload);
             if (!isValid) {
+                log.warn("Rejected Clerk webhook because signature verification failed: svixId={}", svixid);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid webhook signature");
             }
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(payload);
+            JsonNode rootNode = objectMapper.readTree(payload);
             String eventType = rootNode.path("type").asText();
+            log.info("Processing Clerk webhook event: type={}, svixId={}", eventType, svixid);
 
             switch (eventType) {
                 case "user.created":
-                    handleUserCreated(rootNode.path("data"));
-                    break;
                 case "user.updated":
-                    handleUserUpdated(rootNode.path("data"));
+                    syncUser(rootNode.path("data"));
                     break;
                 case "user.deleted":
                     handleUserDeleted(rootNode.path("data"));
                     break;
+                default:
+                    log.info("Ignoring unsupported Clerk webhook event: type={}, svixId={}", eventType, svixid);
+                    break;
 
             }
+            log.info("Completed Clerk webhook event: type={}, svixId={}", eventType, svixid);
             return ResponseEntity.ok().build();
 
         } catch (Exception e) {
+            log.error("Failed to process Clerk webhook: svixId={}", svixid, e);
             throw new RuntimeException(e);
         }
 
@@ -59,62 +71,48 @@ public class ClerkWebhooksController {
 
     private void handleUserDeleted(JsonNode data) {
         String clerkId = data.path("id").asText();
+        log.info("Deleting profile from Clerk webhook: clerkId={}", clerkId);
         profileService.deleteProfile(clerkId);
     }
 
-    private void handleUserUpdated(JsonNode data) {
-        String clerkId = data.path("id").asText();
-        String email = "";
-        JsonNode emailAddresses = data.path("email_addresses");
-        if (emailAddresses.isArray() && !emailAddresses.isEmpty()) {
-            email = emailAddresses.get(0).path("email_addresses").asText();
+    private void syncUser(JsonNode data) {
+        ProfileDTO profileDTO = clerkUserMapper.toProfileDto(data);
+        if (profileDTO == null) {
+            log.warn("Skipping Clerk webhook because payload mapping returned null");
+            return;
         }
-        String firstname = data.path("first_name").asText("");
-        String lastname = data.path("last_name").asText("");
-        String photoUrl = data.path("image_url").asText("");
-
-        ProfileDTO updateProfile = ProfileDTO.builder()
-                .clerkId(clerkId)
-                .email(email)
-                .firstName(firstname)
-                .lastName(lastname)
-                .photoUrl(photoUrl)
-                .build();
-
-        updateProfile = profileService.updateProfile(updateProfile);
-        if (updateProfile == null) {
-            handleUserCreated(data);
-        }
-
+        log.info("Syncing Clerk user: clerkId={}, email={}", profileDTO.getClerkId(), profileDTO.getEmail());
+        profileService.createProfile(profileDTO);
     }
-
-    private void handleUserCreated(JsonNode data) {
-        String clerkId = data.path("id").asText();
-
-        String email = "";
-        JsonNode emailAddresses = data.path("email_addresses");
-        if (emailAddresses.isArray() && !emailAddresses.isEmpty()) {
-            email = emailAddresses.get(0).path("email_addresses").asText();
-        }
-        String firstname = data.path("first_name").asText("");
-        String lastname = data.path("last_name").asText("");
-        String photoUrl = data.path("image_url").asText("");
-
-        ProfileDTO newProfile = ProfileDTO.builder()
-                .clerkId(clerkId)
-                .email(email)
-                .firstName(firstname)
-                .lastName(lastname)
-                .photoUrl(photoUrl)
-                .build();
-
-        profileService.createProfile(newProfile);
-    }
-
 
 
     private boolean verifyWebhookSignature(String svixid, String svixTimeStamp, String svixSignature, String payload) {
-        //validate the signature
-        return true;
+        if (isBlank(svixid) || isBlank(svixTimeStamp) || isBlank(svixSignature) || isBlank(payload) || isBlank(webhookSecret)) {
+            return false;
+        }
+
+        try {
+            Webhook webhook = new Webhook(webhookSecret);
+            webhook.verify(payload, buildSvixHeaders(svixid, svixTimeStamp, svixSignature));
+            return true;
+        } catch (Exception e) {
+            log.warn("Clerk webhook signature verification failed: svixId={}", svixid, e);
+            return false;
+        }
+    }
+
+    private HttpHeaders buildSvixHeaders(String svixid, String svixTimeStamp, String svixSignature) {
+        return HttpHeaders.of(
+                Map.of(
+                        "svix-id", List.of(svixid),
+                        "svix-timestamp", List.of(svixTimeStamp),
+                        "svix-signature", List.of(svixSignature)
+                ),
+                (name, value) -> true
+        );
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }

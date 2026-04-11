@@ -13,18 +13,18 @@ import java.util.Optional;
 public class MongoProfileRepository implements ProfileRepository {
 
     private final MongoProfileJpaRepository repo;
-    private final ProfileMapper profileMapper;
+    private final ProfileMapper mapper;
 
     @Override
     public Optional<Profile> findByEmail(String email) {
         return repo.findByEmail(email)
-                .map(profileMapper::toDomain);
+                .map(mapper::toDomain);
     }
 
     @Override
     public Optional<Profile> findByClerkId(String clerkId) {
         return repo.findByClerkId(clerkId)
-                .map(profileMapper::toDomain);
+                .map(mapper::toDomain);
     }
 
     @Override
@@ -34,7 +34,7 @@ public class MongoProfileRepository implements ProfileRepository {
 
     @Override
     public Profile save(Profile profile) {
-        return profileMapper.toDomain(repo.save(profileMapper.toDocument(profile)));
+        return mapper.toDomain(repo.save(mapper.toDocument(profile)));
     }
 
     @Override

@@ -98,4 +98,5 @@ public class ProfileMapper {
     private boolean hasText(String value) {
         return value != null && !value.isBlank();
     }
+
 }

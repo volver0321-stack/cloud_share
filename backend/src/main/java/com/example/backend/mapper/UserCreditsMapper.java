@@ -1,101 +1,83 @@
 package com.example.backend.mapper;
 
-import com.example.backend.domain.Profile;
 import com.example.backend.document.ProfileDocument;
+import com.example.backend.document.UserCreditsDocument;
+import com.example.backend.domain.Profile;
+import com.example.backend.domain.UserCredits;
 import com.example.backend.dto.ProfileDTO;
+import com.example.backend.dto.UserCreditsDTO;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ProfileMapper {
+public class UserCreditsMapper {
 
-    public Profile toDomain(ProfileDocument document) {
+    public UserCredits toDomain(UserCreditsDocument document) {
         if (document == null) {
             return null;
         }
 
-        return Profile.builder()
+        return UserCredits.builder()
                 .id(document.getId())
                 .clerkId(document.getClerkId())
-                .email(document.getEmail())
-                .firstName(document.getFirstName())
-                .lastName(document.getLastName())
                 .credits(document.getCredits())
-                .photoUrl(document.getPhotoUrl())
-                .createdAt(document.getCreatedAt())
+                .plan(document.getPlan())
                 .build();
     }
 
-    public ProfileDocument toDocument(Profile profile) {
-        if (profile == null) {
+    public UserCreditsDocument toDocument(UserCredits domain) {
+        if (domain == null) {
             return null;
         }
 
-        return ProfileDocument.builder()
-                .id(profile.getId())
-                .clerkId(profile.getClerkId())
-                .email(profile.getEmail())
-                .firstName(profile.getFirstName())
-                .lastName(profile.getLastName())
-                .credits(profile.getCredits())
-                .photoUrl(profile.getPhotoUrl())
-                .createdAt(profile.getCreatedAt())
+        return UserCreditsDocument.builder()
+                .id(domain.getId())
+                .clerkId(domain.getClerkId())
+                .credits(domain.getCredits())
+                .plan(domain.getPlan())
                 .build();
     }
 
-    public ProfileDTO toDto(Profile profile) {
-        if (profile == null) {
+    public UserCreditsDTO toDto(UserCredits domain) {
+        if (domain == null) {
             return null;
         }
 
-        return ProfileDTO.builder()
-                .id(profile.getId())
-                .clerkId(profile.getClerkId())
-                .email(profile.getEmail())
-                .firstName(profile.getFirstName())
-                .lastName(profile.getLastName())
-                .photoUrl(profile.getPhotoUrl())
-                .credits(profile.getCredits())
-                .createdAt(profile.getCreatedAt())
+        return UserCreditsDTO.builder()
+                .id(domain.getId())
+                .clerkId(domain.getClerkId())
+                .credits(domain.getCredits())
+                .plan(domain.getPlan())
                 .build();
     }
 
-    public Profile toNewDomain(ProfileDTO dto) {
+    public UserCredits toNewDomain(UserCreditsDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        return Profile.builder()
+        return UserCredits.builder()
                 .id(dto.getId())
                 .clerkId(dto.getClerkId())
-                .email(dto.getEmail())
-                .firstName(dto.getFirstName())
-                .lastName(dto.getLastName())
                 .credits(dto.getCredits())
-                .photoUrl(dto.getPhotoUrl())
-                .createdAt(dto.getCreatedAt())
+                .plan(dto.getPlan())
                 .build();
     }
 
-    public void updateDomain(Profile target, ProfileDTO source) {
+    public void updateDomain(UserCredits target, UserCreditsDTO source) {
         if (target == null || source == null) {
             return;
         }
 
-        if (hasText(source.getEmail())) {
-            target.setEmail(source.getEmail());
+        if (hasInteger(source.getCredits())) {
+            target.setCredits(source.getCredits());
         }
-        if (hasText(source.getFirstName())) {
-            target.setFirstName(source.getFirstName());
-        }
-        if (hasText(source.getLastName())) {
-            target.setLastName(source.getLastName());
-        }
-        if (hasText(source.getPhotoUrl())) {
-            target.setPhotoUrl(source.getPhotoUrl());
+        if (hasText(source.getPlan())) {
+            target.setPlan(source.getPlan());
         }
     }
 
     private boolean hasText(String value) {
         return value != null && !value.isBlank();
     }
+    private boolean hasInteger(Integer value){return value !=null;}
 }

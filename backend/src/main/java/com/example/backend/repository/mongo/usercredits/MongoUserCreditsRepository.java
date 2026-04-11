@@ -1,4 +1,22 @@
 package com.example.backend.repository.mongo.usercredits;
 
-public class MongoUserCreditsRepository implements {
+
+import com.example.backend.domain.UserCredits;
+import com.example.backend.mapper.UserCreditsMapper;
+import com.example.backend.repository.UserCreditsRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+@Repository
+@RequiredArgsConstructor
+public class MongoUserCreditsRepository implements UserCreditsRepository {
+
+    private final MongoUserCreditsJpaRepository repo;
+    private final UserCreditsMapper mapper;
+
+
+    @Override
+    public UserCredits save(UserCredits credits) {
+        return mapper.toDomain(repo.save(mapper.toDocument(credits)));
+    }
 }
