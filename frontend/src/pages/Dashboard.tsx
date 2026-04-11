@@ -1,13 +1,9 @@
-import { UserButton } from '@clerk/react';
-import React from 'react';
+import DashboardLayout from '@/layout/DashboardLayout';
 
-const Dashboard = () => {
+export default function Dashboard() {
   return (
-    <div>
-      <UserButton />
-      aaaaa
-    </div>
-  );
-};
+    <DashboardLayout>
 
-export default Dashboard;
+    </DashboardLayout>
+  );
+}
