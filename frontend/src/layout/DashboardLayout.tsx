@@ -1,31 +1,78 @@
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { useUser } from '@clerk/react'
-import React, {  type ReactNode } from 'react'
+import { CreditCard } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-const DashboardLayout = ({children}:{children:ReactNode}) => {
-  const {user} = useUser();
+import { AppSidebar } from '@/components/app-sidebar';
+import { ModeToggle } from '@/components/mode-toggle';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+import { TooltipProvider } from '@/components/ui/tooltip';
+
+type DashboardLayoutProps = {
+  children: ReactNode;
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+};
+
+const CURRENT_CREDITS = '00';
+
+const DashboardLayout = ({
+  children,
+  title,
+  description,
+  actions,
+}: DashboardLayoutProps) => {
   return (
-  
+    <TooltipProvider>
+      <SidebarProvider>
+        <AppSidebar />
+        <SidebarInset>
+          <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+            <div className="flex w-full items-center gap-2 px-4">
+              <SidebarTrigger className="ml-1" />
+              <Separator
+                orientation="vertical"
+                className="mr-2 data-[orientation=vertical]:h-10"
+              />
+              <div className="flex flex-1 items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-brand-muted text-brand">
+                    <img
+                      src="/share.svg"
+                      alt="Cloud Share logo"
+                      className="size-5"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{title}</p>
+                    {description ? (
+                      <p className="truncate text-xs text-muted-foreground">
+                        {description}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Badge variant="outline" className="h-7 gap-1.5 px-2.5">
+                    <CreditCard className="size-3.5" />
+                    {`現在のクレジット: ${CURRENT_CREDITS} credits`}
+                  </Badge>
+                  {actions}
+                  <ModeToggle />
+                </div>
+              </div>
+            </div>
+          </header>
+          <div className="flex flex-1 flex-col gap-4 p-4 pt-4">{children}</div>
+        </SidebarInset>
+      </SidebarProvider>
+    </TooltipProvider>
   );
-}
+};
 
 export default DashboardLayout;
-
-
-// return (
-//   <>
-//   <div>
-//     {/* Navbar component goes here */}
-//     navbar 
-//     {user && (
-//       <div className="flex">
-//         <div className="max-[1080px]:hidden">
-//           {/* Sidebar component goes here */}
-//           sidemenu 
-//         </div>
-//         <div className="grow max-5">{children}</div>
-//       </div>
-//     )}
-//   </div>
-//   </>
-// )

@@ -6,6 +6,7 @@ import Upload from './pages/Upload';
 import Myfiles from './pages/Myfiles';
 import Subscribe from './pages/Subscribe';
 import Transaction from './pages/Transaction';
+import Useraccount from './pages/Useraccount';
 import { ThemeProvider } from './components/theme-provider';
 import Landing from './pages/Landing';
 import { RedirectToSignIn, useAuth } from '@clerk/react';
@@ -56,7 +57,23 @@ const App = () => {
               }
             />
             <Route
+              path="/myfile"
+              element={
+                <ProtectedRoute>
+                  <Myfiles />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/subscribe"
+              element={
+                <ProtectedRoute>
+                  <Subscribe />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/subscription"
               element={
                 <ProtectedRoute>
                   <Subscribe />
@@ -68,6 +85,14 @@ const App = () => {
               element={
                 <ProtectedRoute>
                   <Transaction />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/useraccount"
+              element={
+                <ProtectedRoute>
+                  <Useraccount />
                 </ProtectedRoute>
               }
             />
