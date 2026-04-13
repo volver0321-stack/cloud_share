@@ -23,8 +23,7 @@ public class MongoProfileRepository implements ProfileRepository {
 
     @Override
     public Optional<Profile> findByClerkId(String clerkId) {
-        return repo.findByClerkId(clerkId)
-                .map(mapper::toDomain);
+        return repo.findByClerkId(clerkId).map(mapper::toDomain);
     }
 
     @Override

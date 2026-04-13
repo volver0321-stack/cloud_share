@@ -1,83 +1,42 @@
 package com.example.backend.mapper;
 
-import com.example.backend.document.ProfileDocument;
-import com.example.backend.document.UserCreditsDocument;
-import com.example.backend.domain.Profile;
 import com.example.backend.domain.UserCredits;
-import com.example.backend.dto.ProfileDTO;
+import com.example.backend.document.UserCreditsDocument;
 import com.example.backend.dto.UserCreditsDTO;
-import org.springframework.stereotype.Component;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Condition;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
-@Component
-public class UserCreditsMapper {
+@Mapper(componentModel = "spring")
+public interface UserCreditsMapper {
 
-    public UserCredits toDomain(UserCreditsDocument document) {
-        if (document == null) {
-            return null;
-        }
+    UserCredits toDomain(UserCreditsDocument document);
 
-        return UserCredits.builder()
-                .id(document.getId())
-                .clerkId(document.getClerkId())
-                .credits(document.getCredits())
-                .plan(document.getPlan())
-                .build();
-    }
+    UserCreditsDocument toDocument(UserCredits domain);
 
-    public UserCreditsDocument toDocument(UserCredits domain) {
-        if (domain == null) {
-            return null;
-        }
+    UserCreditsDTO toDto(UserCredits domain);
 
-        return UserCreditsDocument.builder()
-                .id(domain.getId())
-                .clerkId(domain.getClerkId())
-                .credits(domain.getCredits())
-                .plan(domain.getPlan())
-                .build();
-    }
+    UserCredits toNewDomain(UserCreditsDTO dto);
 
-    public UserCreditsDTO toDto(UserCredits domain) {
-        if (domain == null) {
-            return null;
-        }
-
-        return UserCreditsDTO.builder()
-                .id(domain.getId())
-                .clerkId(domain.getClerkId())
-                .credits(domain.getCredits())
-                .plan(domain.getPlan())
-                .build();
-    }
-
-    public UserCredits toNewDomain(UserCreditsDTO dto) {
-        if (dto == null) {
-            return null;
-        }
-
-        return UserCredits.builder()
-                .id(dto.getId())
-                .clerkId(dto.getClerkId())
-                .credits(dto.getCredits())
-                .plan(dto.getPlan())
-                .build();
-    }
-
-    public void updateDomain(UserCredits target, UserCreditsDTO source) {
+    default void updateDomain(UserCredits target, UserCreditsDTO source) {
         if (target == null || source == null) {
             return;
         }
 
-        if (hasInteger(source.getCredits())) {
-            target.setCredits(source.getCredits());
-        }
-        if (hasText(source.getPlan())) {
-            target.setPlan(source.getPlan());
-        }
+        updateFromDto(source, target);
     }
 
-    private boolean hasText(String value) {
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "plan", conditionQualifiedByName = "hasText")
+    void updateFromDto(UserCreditsDTO source, @MappingTarget UserCredits target);
+
+    @Condition
+    @Named("hasText")
+    default boolean hasText(String value) {
         return value != null && !value.isBlank();
     }
-    private boolean hasInteger(Integer value){return value !=null;}
 }

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Before Edit"
+  short_description: "Review existing code before localized edits"
+  default_prompt: "Review the surrounding implementation before making small edits, leave traceable comments near changes, and comment out code instead of deleting it when removal is needed."

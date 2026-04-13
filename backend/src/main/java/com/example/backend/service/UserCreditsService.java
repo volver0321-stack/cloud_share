@@ -5,8 +5,8 @@ import com.example.backend.domain.UserCredits;
 import com.example.backend.dto.UserCreditsDTO;
 import com.example.backend.mapper.UserCreditsMapper;
 import com.example.backend.repository.UserCreditsRepository;
-import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,10 +15,19 @@ import org.springframework.stereotype.Service;
 public class UserCreditsService {
 
     private final UserCreditsMapper mapper;
-    private final UserCreditsRepository repo;
+    private final UserCreditsRepository userCreditsRepository;
 
 
     public UserCreditsDTO createInitialCredits(String clerkId) {
+        return mapper.toDto(createInitialCreditsDomain(clerkId));
+    }
+
+    public UserCredits getUserCreditsDomain(String clerkId) {
+        return userCreditsRepository.findByClerkId(clerkId)
+                .orElseGet(() -> createInitialCreditsDomain(clerkId));
+    }
+
+    private UserCredits createInitialCreditsDomain(String clerkId) {
         log.info("Creating initial user credits: clerkId={}", clerkId);
         UserCredits userCredits = UserCredits.builder()
                 .clerkId(clerkId)
@@ -26,9 +35,8 @@ public class UserCreditsService {
                 .plan("BASIC")
                 .build();
 
-        UserCredits saved = repo.save(userCredits);
+        UserCredits saved = userCreditsRepository.save(userCredits);
         log.info("Initial user credits saved: clerkId={}", saved.getClerkId());
-        return mapper.toDto(saved);
+        return saved;
     }
-
 }

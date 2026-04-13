@@ -1,11 +1,11 @@
 package com.example.backend.repository;
 
-import com.example.backend.domain.Profile;
 import com.example.backend.domain.UserCredits;
 
-public interface UserCreditsRepository {
+import java.util.Optional;
 
+public interface UserCreditsRepository {
+    Optional<UserCredits> findByClerkId(String clerkId);
 
     UserCredits save(UserCredits credits);
-
 }

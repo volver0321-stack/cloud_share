@@ -3,6 +3,7 @@ package com.example.backend.mapper;
 import com.example.backend.domain.Profile;
 import com.example.backend.dto.ProfileDTO;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 
 import java.time.Instant;
 
@@ -10,7 +11,7 @@ import static org.assertj.core.api.Assertions.*;
 
 class UserCreditsMapperTest {
 
-    private final ProfileMapper profileMapper = new ProfileMapper();
+    private final ProfileMapper profileMapper = Mappers.getMapper(ProfileMapper.class);
 
     @Test
     void updateDomain_updatesOnlyNonBlankFields() {

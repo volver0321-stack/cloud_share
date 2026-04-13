@@ -4,8 +4,10 @@ import com.example.backend.domain.Profile;
 import com.example.backend.dto.ProfileDTO;
 import com.example.backend.mapper.ProfileMapper;
 import com.example.backend.repository.ProfileRepository;
-import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -59,5 +61,20 @@ public class ProfileService {
     public void deleteProfile(String clerkId) {
         log.info("Deleting profile: clerkId={}", clerkId);
         profileRepository.deleteByClerkId(clerkId);
+    }
+
+    public Profile getCurrentProfileDomain() {
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            throw new UsernameNotFoundException("User not authenticated");
+        }
+
+        String clerkId = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        return profileRepository.findByClerkId(clerkId)
+                .orElseThrow(() -> new UsernameNotFoundException("Profile not found: " + clerkId));
+    }
+
+    public ProfileDTO getCurrentProfile() {
+        return profileMapper.toDto(getCurrentProfileDomain());
     }
 }

@@ -10,9 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.time.Instant;
 
@@ -48,17 +46,14 @@ class ProfileControllerIntegrationTest {
                 .lastName("Yamada")
                 .photoUrl("https://example.com/avatar.png")
                 .build();
-
-
-         mockMvc.perform(post("/register")
-                         .contentType(MediaType.APPLICATION_JSON)
-                         .content(objectMapper.writeValueAsString(request)))
-                         .andExpect(status().isCreated())
-                         .andExpect(jsonPath("$.clerkId").value("clerk_123"))
-                         .andExpect(jsonPath("$.email").value("test@example.com"))
-                         .andExpect(jsonPath("$.credits").value(5));
-
-
+        mockMvc.perform(post("/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+//                         .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.clerkId").value("clerk_123"))
+                .andExpect(jsonPath("$.email").value("test@example.com"))
+                .andExpect(jsonPath("$.credits").value(5));
 
         Profile saved = mongoProfileJpaRepository.findByClerkId("clerk_123")
                 .map(document -> Profile.builder()

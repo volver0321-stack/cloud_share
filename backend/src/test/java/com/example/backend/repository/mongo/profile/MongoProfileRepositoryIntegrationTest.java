@@ -2,6 +2,7 @@ package com.example.backend.repository.mongo.profile;
 
 import com.example.backend.domain.Profile;
 import com.example.backend.mapper.ProfileMapper;
+import com.example.backend.mapper.ProfileMapperImpl;
 import com.example.backend.repository.ProfileRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataMongoTest
-@Import({MongoProfileRepository.class, ProfileMapper.class})
+@Import({MongoProfileRepository.class, ProfileMapperImpl.class})
 class MongoProfileRepositoryIntegrationTest {
 
     @Autowired
