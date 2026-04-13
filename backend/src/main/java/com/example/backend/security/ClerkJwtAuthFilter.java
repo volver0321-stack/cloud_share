@@ -58,7 +58,7 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
             JsonNode node = mapper.readTree(headerJson);
 
             if (!node.has("kid")) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN,"token heade is missing");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN,"token had is missing");
                 return;
             }
             String kid = node.get("kid").asText();

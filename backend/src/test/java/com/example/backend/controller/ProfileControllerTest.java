@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -112,4 +113,29 @@ class ProfileControllerTest {
         then(profileService).should(never()).existsByClerkId(any());
         then(profileService).should(never()).createProfile(any(ProfileDTO.class));
     }
+
+    @Test
+    void registerProfile_returnConflict_whenDuplicateEmailOccurs() throws Exception {
+        ProfileDTO request = ProfileDTO.builder()
+                .clerkId("clerk_123")
+                .email("test@gmail.com")
+                .firstName("Taro")
+                .lastName("Yammada")
+                .build();
+
+        given(profileService.existsByClerkId("clerk_123")).willReturn(false);
+        given(profileService.createProfile(any(ProfileDTO.class))).willThrow(new DuplicateKeyException("duplicate email"));
+
+        mockMvc.perform(post("/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Email already exists"));
+
+        then(profileService).should().existsByClerkId("clerk_123");
+        then(profileService).should().createProfile(any(ProfileDTO.class));
+
+    }
+
 }

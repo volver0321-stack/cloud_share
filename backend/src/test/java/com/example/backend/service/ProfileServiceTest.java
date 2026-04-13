@@ -61,6 +61,7 @@ class ProfileServiceTest {
                 .credits(5)
                 .createdAt(Instant.parse("2026-04-12T00:00:00Z"))
                 .build();
+
         ProfileDTO response = ProfileDTO.builder()
                 .id("profile_1")
                 .clerkId("clerk_123")
@@ -93,14 +94,18 @@ class ProfileServiceTest {
         assertThat(result).isSameAs(response);
     }
 
+//    createProfile_updatesExistingProfile_whenClerkIdAlreadyExists
+
+
     @Test
-    void createProfile_updatesExistingProfile_whenClerkIdAlreadyExists() {
+    void createProfile_updateExistingProfile_whenClerkIdAlreadyExists(){
         ProfileDTO request = ProfileDTO.builder()
                 .clerkId("clerk_123")
-                .email("updated@example.com")
+                .email("update@example.com")
                 .firstName("Hanako")
                 .build();
-        Profile existingProfile = Profile.builder()
+
+        Profile existProfile = Profile.builder()
                 .id("profile_1")
                 .clerkId("clerk_123")
                 .email("before@example.com")
@@ -109,39 +114,45 @@ class ProfileServiceTest {
                 .credits(5)
                 .createdAt(Instant.parse("2026-04-12T00:00:00Z"))
                 .build();
-        Profile savedProfile = Profile.builder()
+
+        Profile saveProfile = Profile.builder()
                 .id("profile_1")
                 .clerkId("clerk_123")
-                .email("updated@example.com")
+                .email("update@example.com")
                 .firstName("Hanako")
                 .lastName("Yamada")
                 .credits(5)
                 .createdAt(Instant.parse("2026-04-12T00:00:00Z"))
                 .build();
+
+
         ProfileDTO response = ProfileDTO.builder()
                 .id("profile_1")
                 .clerkId("clerk_123")
-                .email("updated@example.com")
+                .email("update@example.com")
                 .firstName("Hanako")
                 .lastName("Yamada")
+                .photoUrl("https://example.com/avatar.png")
                 .credits(5)
                 .createdAt(Instant.parse("2026-04-12T00:00:00Z"))
                 .build();
 
         given(profileRepository.existsByClerkId("clerk_123")).willReturn(true);
-        given(profileRepository.findByClerkId("clerk_123")).willReturn(Optional.of(existingProfile));
-        given(profileRepository.save(existingProfile)).willReturn(savedProfile);
-        given(profileMapper.toDto(savedProfile)).willReturn(response);
+        given(profileRepository.findByClerkId("clerk_123")).willReturn(Optional.of(existProfile));
+        given(profileRepository.save(existProfile)).willReturn(saveProfile);
+        given(profileMapper.toDto(saveProfile)).willReturn(response);
 
         ProfileDTO result = profileService.createProfile(request);
 
         then(profileRepository).should().existsByClerkId("clerk_123");
         then(profileRepository).should().findByClerkId("clerk_123");
-        then(profileMapper).should().updateDomain(existingProfile, request);
-        then(profileRepository).should().save(existingProfile);
+        then(profileMapper).should().updateDomain(existProfile, request);
+        then(profileRepository).should().save(existProfile);
         then(userCreditsService).should(never()).createInitialCredits(any());
-        then(profileMapper).should().toDto(savedProfile);
+        then(profileMapper).should().toDto(saveProfile);
         assertThat(result).isSameAs(response);
+
+
     }
 
     @Test
