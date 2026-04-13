@@ -1,13 +1,15 @@
 package com.example.backend.service;
 
 
-import com.example.backend.domain.UserCredits;
+import com.example.backend.domain.UserCreditsDomain;
 import com.example.backend.dto.UserCreditsDTO;
 import com.example.backend.mapper.UserCreditsMapper;
 import com.example.backend.repository.UserCreditsRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 @Service
 @RequiredArgsConstructor
@@ -22,21 +24,66 @@ public class UserCreditsService {
         return mapper.toDto(createInitialCreditsDomain(clerkId));
     }
 
-    public UserCredits getUserCreditsDomain(String clerkId) {
+    public UserCreditsDomain getUserCreditsDomain() {
+        String clerkId = getCurrentClerkId();
+        return getUserCreditsDomain(clerkId);
+    }
+
+    public UserCreditsDomain getUserCreditsDomain(String clerkId) {
         return userCreditsRepository.findByClerkId(clerkId)
                 .orElseGet(() -> createInitialCreditsDomain(clerkId));
     }
 
-    private UserCredits createInitialCreditsDomain(String clerkId) {
+    public UserCreditsDTO getUserCredit() {
+        return mapper.toDto(getUserCreditsDomain());
+    }
+
+
+    public Boolean hasEnoughCredits(int requireCredits) {
+        UserCreditsDomain userCreditsDomain = getUserCreditsDomain();
+        return userCreditsDomain.getCredits() >= requireCredits;
+    }
+
+    public UserCreditsDomain consumeCredits() {
+        return consumeCredits(1);
+    }
+
+    public UserCreditsDomain consumeCredits(int creditsToConsume) {
+        UserCreditsDomain userCreditsDomain = getUserCreditsDomain();
+
+        if (creditsToConsume <= 0) {
+            return userCreditsDomain;
+        }
+
+        if (userCreditsDomain.getCredits() < creditsToConsume) {
+            return null;
+        }
+
+        // review-before-edit: apply the successful upload charge as a single update
+        userCreditsDomain.setCredits(userCreditsDomain.getCredits() - creditsToConsume);
+        return userCreditsRepository.save(userCreditsDomain);
+    }
+
+
+    private UserCreditsDomain createInitialCreditsDomain(String clerkId) {
         log.info("Creating initial user credits: clerkId={}", clerkId);
-        UserCredits userCredits = UserCredits.builder()
+        UserCreditsDomain userCreditsDomain = UserCreditsDomain.builder()
                 .clerkId(clerkId)
                 .credits(5)
                 .plan("BASIC")
                 .build();
 
-        UserCredits saved = userCreditsRepository.save(userCredits);
+        UserCreditsDomain saved = userCreditsRepository.save(userCreditsDomain);
         log.info("Initial user credits saved: clerkId={}", saved.getClerkId());
         return saved;
+    }
+
+    private String getCurrentClerkId() {
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            throw new UsernameNotFoundException("User not authenticated");
+        }
+
+        // review-before-edit: avoid a service cycle by reading the authenticated clerk id directly
+        return SecurityContextHolder.getContext().getAuthentication().getName();
     }
 }

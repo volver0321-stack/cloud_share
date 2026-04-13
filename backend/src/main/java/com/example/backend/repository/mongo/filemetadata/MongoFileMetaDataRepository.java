@@ -1,6 +1,6 @@
 package com.example.backend.repository.mongo.filemetadata;
 
-import com.example.backend.domain.FileMetaData;
+import com.example.backend.domain.FileMetaDataDomain;
 import com.example.backend.mapper.FileMetaDataMapper;
 import com.example.backend.repository.FileMetaDataRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,12 +16,25 @@ public class MongoFileMetaDataRepository implements FileMetaDataRepository {
     private final FileMetaDataMapper mapper;
 
     @Override
-    public FileMetaData save(FileMetaData fileMetaData) {
-        return mapper.toDomain(repo.save(mapper.toDocument(fileMetaData)));
+    public FileMetaDataDomain save(FileMetaDataDomain fileMetaDataDomain) {
+        return mapper.toDomain(repo.save(mapper.toDocument(fileMetaDataDomain)));
     }
 
     @Override
-    public List<FileMetaData> findByClerkId(String clerkId) {
+    public List<FileMetaDataDomain> saveAll(List<FileMetaDataDomain> fileMetaDataDomainList) {
+        return repo.saveAll(fileMetaDataDomainList.stream().map(mapper::toDocument).toList())
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public void deleteAllByIds(List<String> ids) {
+        repo.deleteAllById(ids);
+    }
+
+    @Override
+    public List<FileMetaDataDomain> findByClerkId(String clerkId) {
         return repo.findByClerkId(clerkId).stream().map(mapper::toDomain).toList();
     }
 

@@ -3,6 +3,7 @@ package com.example.backend.config;
 
 import com.example.backend.security.ClerkJwtAuthFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -24,14 +25,27 @@ import java.util.List;
 public class SecurityConfig {
 
     private final ClerkJwtAuthFilter clerkJwtAuthFilter;
+    @Value("${app.security.allow-public-register:false}")
+    private boolean allowPublicRegister;
+    @Value("${app.security.allow-public-file-upload:false}")
+    private boolean allowPublicFileUpload;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/webhooks/**").permitAll()
-                        .anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers("/webhooks/**").permitAll();
+                    if (allowPublicRegister) {
+                        // review-before-edit: enable local manual registration without Clerk auth
+                        auth.requestMatchers("/register").permitAll();
+                    }
+                    if (allowPublicFileUpload) {
+                        // review-before-edit: enable local file upload testing without Clerk auth
+                        auth.requestMatchers("/files/upload").permitAll();
+                    }
+                    auth.anyRequest().authenticated();
+                })
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(clerkJwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();

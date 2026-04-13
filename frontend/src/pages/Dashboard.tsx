@@ -8,6 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useAuth } from '@clerk/react';
+import { useEffect } from 'react';
 
 const quickStats = [
   {
@@ -37,6 +39,15 @@ const quickStats = [
 ];
 
 export default function Dashboard() {
+  const {getToken} = useAuth();
+  useEffect(()=>{
+    const displayToken = async()=>{
+      const token = await getToken();
+      console.log("Current User Token:", token);
+    }
+    displayToken();
+  },[]);
+
   return (
     <DashboardLayout
       title="ダッシュボード"

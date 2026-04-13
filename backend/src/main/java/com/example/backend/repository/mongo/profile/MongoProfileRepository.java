@@ -1,6 +1,6 @@
 package com.example.backend.repository.mongo.profile;
 
-import com.example.backend.domain.Profile;
+import com.example.backend.domain.ProfileDomain;
 import com.example.backend.mapper.ProfileMapper;
 import com.example.backend.repository.ProfileRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,13 +16,13 @@ public class MongoProfileRepository implements ProfileRepository {
     private final ProfileMapper mapper;
 
     @Override
-    public Optional<Profile> findByEmail(String email) {
+    public Optional<ProfileDomain> findByEmail(String email) {
         return repo.findByEmail(email)
                 .map(mapper::toDomain);
     }
 
     @Override
-    public Optional<Profile> findByClerkId(String clerkId) {
+    public Optional<ProfileDomain> findByClerkId(String clerkId) {
         return repo.findByClerkId(clerkId).map(mapper::toDomain);
     }
 
@@ -32,8 +32,8 @@ public class MongoProfileRepository implements ProfileRepository {
     }
 
     @Override
-    public Profile save(Profile profile) {
-        return mapper.toDomain(repo.save(mapper.toDocument(profile)));
+    public ProfileDomain save(ProfileDomain profileDomain) {
+        return mapper.toDomain(repo.save(mapper.toDocument(profileDomain)));
     }
 
     @Override

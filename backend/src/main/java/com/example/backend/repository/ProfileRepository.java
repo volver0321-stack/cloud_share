@@ -1,18 +1,18 @@
 package com.example.backend.repository;
 
-import com.example.backend.domain.Profile;
+import com.example.backend.domain.ProfileDomain;
 
 import java.util.Optional;
 
 public interface ProfileRepository {
 
-    Optional<Profile> findByEmail(String email);
+    Optional<ProfileDomain> findByEmail(String email);
 
-    Optional<Profile> findByClerkId(String clerkId);
+    Optional<ProfileDomain> findByClerkId(String clerkId);
 
     boolean existsByClerkId(String clerkId);
 
-    Profile save(Profile profile);
+    ProfileDomain save(ProfileDomain profileDomain);
 
     void deleteByClerkId(String clerkId);
 }

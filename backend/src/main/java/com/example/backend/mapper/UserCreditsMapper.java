@@ -1,28 +1,22 @@
 package com.example.backend.mapper;
 
-import com.example.backend.domain.UserCredits;
 import com.example.backend.document.UserCreditsDocument;
+import com.example.backend.domain.UserCreditsDomain;
 import com.example.backend.dto.UserCreditsDTO;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Condition;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.Named;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
 public interface UserCreditsMapper {
 
-    UserCredits toDomain(UserCreditsDocument document);
+    UserCreditsDomain toDomain(UserCreditsDocument document);
 
-    UserCreditsDocument toDocument(UserCredits domain);
+    UserCreditsDocument toDocument(UserCreditsDomain domain);
 
-    UserCreditsDTO toDto(UserCredits domain);
+    UserCreditsDTO toDto(UserCreditsDomain domain);
 
-    UserCredits toNewDomain(UserCreditsDTO dto);
+    UserCreditsDomain toNewDomain(UserCreditsDTO dto);
 
-    default void updateDomain(UserCredits target, UserCreditsDTO source) {
+    default void updateDomain(UserCreditsDomain target, UserCreditsDTO source) {
         if (target == null || source == null) {
             return;
         }
@@ -32,7 +26,7 @@ public interface UserCreditsMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "plan", conditionQualifiedByName = "hasText")
-    void updateFromDto(UserCreditsDTO source, @MappingTarget UserCredits target);
+    void updateFromDto(UserCreditsDTO source, @MappingTarget UserCreditsDomain target);
 
     @Condition
     @Named("hasText")

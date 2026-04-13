@@ -1,7 +1,7 @@
 package com.example.backend.repository.mongo.usercredits;
 
 
-import com.example.backend.domain.UserCredits;
+import com.example.backend.domain.UserCreditsDomain;
 import com.example.backend.mapper.UserCreditsMapper;
 import com.example.backend.repository.UserCreditsRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,12 +18,12 @@ public class MongoUserCreditsRepository implements UserCreditsRepository {
 
 
     @Override
-    public Optional<UserCredits> findByClerkId(String clerkId) {
+    public Optional<UserCreditsDomain> findByClerkId(String clerkId) {
         return repo.findByClerkId(clerkId).map(mapper::toDomain);
     }
 
     @Override
-    public UserCredits save(UserCredits credits) {
+    public UserCreditsDomain save(UserCreditsDomain credits) {
         return mapper.toDomain(repo.save(mapper.toDocument(credits)));
     }
 }

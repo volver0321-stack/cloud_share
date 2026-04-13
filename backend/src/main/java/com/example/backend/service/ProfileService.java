@@ -1,6 +1,6 @@
 package com.example.backend.service;
 
-import com.example.backend.domain.Profile;
+import com.example.backend.domain.ProfileDomain;
 import com.example.backend.dto.ProfileDTO;
 import com.example.backend.mapper.ProfileMapper;
 import com.example.backend.repository.ProfileRepository;
@@ -28,30 +28,30 @@ public class ProfileService {
         }
 
         log.info("Creating profile: clerkId={}, email={}", profileDTO.getClerkId(), profileDTO.getEmail());
-        Profile profile = profileMapper.toNewDomain(profileDTO);
-        profile.setCredits(5);
-        profile.setCreatedAt(Instant.now());
+        ProfileDomain profileDomain = profileMapper.toNewDomain(profileDTO);
+        profileDomain.setCredits(5);
+        profileDomain.setCreatedAt(Instant.now());
 
-        profile = profileRepository.save(profile);
-        log.info("Profile saved: id={}, clerkId={}", profile.getId(), profile.getClerkId());
-        userCreditsService.createInitialCredits(profile.getClerkId());
-        return profileMapper.toDto(profile);
+        profileDomain = profileRepository.save(profileDomain);
+        log.info("Profile saved: id={}, clerkId={}", profileDomain.getId(), profileDomain.getClerkId());
+        userCreditsService.createInitialCredits(profileDomain.getClerkId());
+        return profileMapper.toDto(profileDomain);
     }
 
     public ProfileDTO updateProfile(ProfileDTO profileDTO) {
-        Optional<Profile> existingProfileOptional = profileRepository.findByClerkId(profileDTO.getClerkId());
+        Optional<ProfileDomain> existingProfileOptional = profileRepository.findByClerkId(profileDTO.getClerkId());
 
         if (existingProfileOptional.isEmpty()) {
             log.warn("Profile update skipped because no profile was found: clerkId={}", profileDTO.getClerkId());
             return null;
         }
 
-        Profile existingProfile = existingProfileOptional.get();
-        profileMapper.updateDomain(existingProfile, profileDTO);
+        ProfileDomain existingProfileDomain = existingProfileOptional.get();
+        profileMapper.updateDomain(existingProfileDomain, profileDTO);
 
-        Profile savedProfile = profileRepository.save(existingProfile);
-        log.info("Profile updated: id={}, clerkId={}", savedProfile.getId(), savedProfile.getClerkId());
-        return profileMapper.toDto(savedProfile);
+        ProfileDomain savedProfileDomain = profileRepository.save(existingProfileDomain);
+        log.info("Profile updated: id={}, clerkId={}", savedProfileDomain.getId(), savedProfileDomain.getClerkId());
+        return profileMapper.toDto(savedProfileDomain);
     }
 
     public boolean existsByClerkId(String clerkId) {
@@ -63,7 +63,7 @@ public class ProfileService {
         profileRepository.deleteByClerkId(clerkId);
     }
 
-    public Profile getCurrentProfileDomain() {
+    public ProfileDomain getCurrentProfileDomain() {
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
             throw new UsernameNotFoundException("User not authenticated");
         }

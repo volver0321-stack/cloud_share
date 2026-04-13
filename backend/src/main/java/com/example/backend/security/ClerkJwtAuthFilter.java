@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,12 +28,27 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
 
     @Value("${clerk.issuer}")
     private String clerkIssuer;
+    @Value("${app.security.allow-public-register:false}")
+    private boolean allowPublicRegister;
+    @Value("${app.security.allow-public-file-upload:false}")
+    private boolean allowPublicFileUpload;
+    @Value("${app.security.dev-public-file-upload-clerk-id:}")
+    private String devPublicFileUploadClerkId;
 
     private final ClerkJwksProvider jwksProvider;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         if (request.getRequestURI().contains("/webhooks")) {
+            filterChain.doFilter(request,response);
+            return;
+        }
+        if (allowPublicRegister && request.getRequestURI().endsWith("/register")) {
+            filterChain.doFilter(request,response);
+            return;
+        }
+        if (allowPublicFileUpload && request.getRequestURI().endsWith("/files/upload")) {
+            setDevelopmentAuthentication();
             filterChain.doFilter(request,response);
             return;
         }
@@ -84,5 +98,19 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
+    }
+
+    private void setDevelopmentAuthentication() {
+        if (devPublicFileUploadClerkId == null || devPublicFileUploadClerkId.isBlank()) {
+            throw new IllegalStateException("app.security.dev-public-file-upload-clerk-id must be set when public file upload is enabled");
+        }
+
+        // review-before-edit: inject a dev-only principal so upload services can resolve clerkId
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                devPublicFileUploadClerkId,
+                null,
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_DEV"))
+        );
+        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
     }
 }

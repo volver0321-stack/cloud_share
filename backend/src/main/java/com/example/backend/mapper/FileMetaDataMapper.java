@@ -1,28 +1,25 @@
 package com.example.backend.mapper;
 
 import com.example.backend.document.FileMetaDataDocument;
-import com.example.backend.domain.FileMetaData;
+import com.example.backend.domain.FileMetaDataDomain;
 import com.example.backend.dto.FileMetaDataDTO;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Condition;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.Named;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
 public interface FileMetaDataMapper {
 
-    FileMetaData toDomain(FileMetaDataDocument document);
+    FileMetaDataDomain toDomain(FileMetaDataDocument document);
 
-    FileMetaDataDocument toDocument(FileMetaData domain);
+    FileMetaDataDocument toDocument(FileMetaDataDomain domain);
 
-    FileMetaDataDTO toDto(FileMetaData domain);
+    FileMetaDataDTO toDto(FileMetaDataDomain domain);
 
-    FileMetaData toNewDomain(FileMetaDataDTO dto);
+    // review-before-edit: batch upload DTO conversion path
+    java.util.List<FileMetaDataDTO> toDto(java.util.List<FileMetaDataDomain> domainList);
 
-    default void updateDomain(FileMetaData target, FileMetaDataDTO source) {
+    FileMetaDataDomain toNewDomain(FileMetaDataDTO dto);
+
+    default void updateDomain(FileMetaDataDomain target, FileMetaDataDTO source) {
         if (target == null || source == null) {
             return;
         }
@@ -35,7 +32,7 @@ public interface FileMetaDataMapper {
     @Mapping(target = "type", conditionQualifiedByName = "hasText")
     @Mapping(target = "clerkId", conditionQualifiedByName = "hasText")
     @Mapping(target = "fileLocation", conditionQualifiedByName = "hasText")
-    void updateFromDto(FileMetaDataDTO source, @MappingTarget FileMetaData target);
+    void updateFromDto(FileMetaDataDTO source, @MappingTarget FileMetaDataDomain target);
 
     @Condition
     @Named("hasText")

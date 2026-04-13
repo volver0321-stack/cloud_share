@@ -1,28 +1,22 @@
 package com.example.backend.mapper;
 
-import com.example.backend.domain.Profile;
 import com.example.backend.document.ProfileDocument;
+import com.example.backend.domain.ProfileDomain;
 import com.example.backend.dto.ProfileDTO;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Condition;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.Named;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
 public interface ProfileMapper {
 
-    Profile toDomain(ProfileDocument document);
+    ProfileDomain toDomain(ProfileDocument document);
 
-    ProfileDocument toDocument(Profile profile);
+    ProfileDocument toDocument(ProfileDomain profileDomain);
 
-    ProfileDTO toDto(Profile profile);
+    ProfileDTO toDto(ProfileDomain profileDomain);
 
-    Profile toNewDomain(ProfileDTO dto);
+    ProfileDomain toNewDomain(ProfileDTO dto);
 
-    default void updateDomain(Profile target, ProfileDTO source) {
+    default void updateDomain(ProfileDomain target, ProfileDTO source) {
         if (target == null || source == null) {
             return;
         }
@@ -35,7 +29,7 @@ public interface ProfileMapper {
     @Mapping(target = "firstName", conditionQualifiedByName = "hasText")
     @Mapping(target = "lastName", conditionQualifiedByName = "hasText")
     @Mapping(target = "photoUrl", conditionQualifiedByName = "hasText")
-    void updateFromDto(ProfileDTO source, @MappingTarget Profile target);
+    void updateFromDto(ProfileDTO source, @MappingTarget ProfileDomain target);
 
     @Condition
     @Named("hasText")
