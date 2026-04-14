@@ -32,6 +32,10 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
     private boolean allowPublicRegister;
     @Value("${app.security.allow-public-file-upload:false}")
     private boolean allowPublicFileUpload;
+    @Value("${app.security.allow-public-file-myFiles:false}")
+    private boolean allowPublicFileMyFiles;
+    @Value("${app.security.allow-public-file-public:false}")
+    private boolean allowPublicFilePublic;
     @Value("${app.security.dev-public-file-upload-clerk-id:}")
     private String devPublicFileUploadClerkId;
 
@@ -39,15 +43,11 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        if (request.getRequestURI().contains("/webhooks")) {
+        if (isWebhookRequest(request) || isDevelopmentPublicRequest(request)) {
             filterChain.doFilter(request,response);
             return;
         }
-        if (allowPublicRegister && request.getRequestURI().endsWith("/register")) {
-            filterChain.doFilter(request,response);
-            return;
-        }
-        if (allowPublicFileUpload && request.getRequestURI().endsWith("/files/upload")) {
+        if (isDevelopmentMockAuthenticationRequest(request)) {
             setDevelopmentAuthentication();
             filterChain.doFilter(request,response);
             return;
@@ -112,5 +112,21 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
                 Collections.singletonList(new SimpleGrantedAuthority("ROLE_DEV"))
         );
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+    }
+
+    private boolean isWebhookRequest(HttpServletRequest request) {
+        return request.getRequestURI().contains("/webhooks");
+    }
+
+    private boolean isDevelopmentPublicRequest(HttpServletRequest request) {
+        String requestUri = request.getRequestURI();
+        return (allowPublicRegister && requestUri.endsWith("/register"))
+                || (allowPublicFilePublic && requestUri.contains("/files/public/"));
+    }
+
+    private boolean isDevelopmentMockAuthenticationRequest(HttpServletRequest request) {
+        String requestUri = request.getRequestURI();
+        return (allowPublicFileUpload && requestUri.endsWith("/files/upload"))
+                || (allowPublicFileMyFiles && requestUri.endsWith("/files/my"));
     }
 }

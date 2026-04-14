@@ -1,8 +1,10 @@
 package com.example.backend.repository;
 
+import com.example.backend.document.FileMetaDataDocument;
 import com.example.backend.domain.FileMetaDataDomain;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface FileMetaDataRepository {
 
@@ -15,6 +17,8 @@ public interface FileMetaDataRepository {
     void deleteAllByIds(List<String> ids);
 
     List<FileMetaDataDomain> findByClerkId(String clerkId);
+
+    Optional<FileMetaDataDomain> findById(String id);
 
     Long countByClerkId(String clerkId);
 }

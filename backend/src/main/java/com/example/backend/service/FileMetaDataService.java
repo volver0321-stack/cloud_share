@@ -6,6 +6,7 @@ import com.example.backend.dto.FileMetaDataDTO;
 import com.example.backend.mapper.FileMetaDataMapper;
 import com.example.backend.repository.FileMetaDataRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,10 +19,12 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FileMetaDataService {
     private final FileMetaDataMapper fileMetaDataMapper;
     private final FileMetaDataRepository fileMetaDataRepository;
@@ -45,7 +48,7 @@ public class FileMetaDataService {
 
         try {
             for (MultipartFile file : files) {
-                String fileName = UUID.randomUUID() + "." + StringUtils.getFilename(file.getOriginalFilename());
+                String fileName = UUID.randomUUID() + "." + StringUtils.getFilenameExtension(file.getOriginalFilename());
                 Path targetLocation = uploadPath.resolve(fileName);
                 Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
                 copiedPaths.add(targetLocation);
@@ -64,7 +67,9 @@ public class FileMetaDataService {
                 fileMetaDataDomainList.add(fileMetaDataDomain);
             }
 
+
             List<FileMetaDataDomain> savedFileMetaDataDomainList = fileMetaDataRepository.saveAll(fileMetaDataDomainList);
+            savedFileMetaDataDomainList.forEach(file->log.info("File Upload upload: clerkId = {} ,fileLocation = {}",file.getClerkId(),file.getFileLocation()));
             // review-before-edit: consume credits only after the batch has been persisted
             userCreditsService.consumeCredits(savedFileMetaDataDomainList.size());
             return savedFileMetaDataDomainList;
@@ -83,8 +88,30 @@ public class FileMetaDataService {
         return fileMetaDataMapper.toDto(uploadFilesDomain(files));
     }
 
+    public List<FileMetaDataDomain> getFileDomain(){
+        ProfileDomain currentProfile = profileService.getCurrentProfileDomain();
+        return fileMetaDataRepository.findByClerkId(currentProfile.getClerkId());
+    }
+
+    public List<FileMetaDataDTO> getFileDTO(){
+        return fileMetaDataMapper.toDto(getFileDomain());
+    }
+
     private void cleanupPersistedBatch(List<FileMetaDataDomain> fileMetaDataDomainList) {
         fileMetaDataRepository.deleteAllByIds(fileMetaDataDomainList.stream().map(FileMetaDataDomain::getId).toList());
+    }
+
+    public FileMetaDataDomain getPublicFileDomain(String id) {
+        Optional<FileMetaDataDomain> fileOptional =  fileMetaDataRepository.findById(id);
+        if (fileOptional.isEmpty() || !fileOptional.get().getIsPublic()) {
+            throw new RuntimeException("Unable to get the file");
+        }
+
+        return fileOptional.get();
+    }
+
+    public FileMetaDataDTO getPublicFileDTO(String id){
+        return fileMetaDataMapper.toDto(getPublicFileDomain(id));
     }
 
     private void cleanupCopiedFiles(List<Path> copiedPaths) throws IOException {

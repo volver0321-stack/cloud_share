@@ -18,6 +18,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 @Configuration
 @EnableWebSecurity
@@ -29,6 +30,10 @@ public class SecurityConfig {
     private boolean allowPublicRegister;
     @Value("${app.security.allow-public-file-upload:false}")
     private boolean allowPublicFileUpload;
+    @Value("${app.security.allow-public-file-myFiles:false}")
+    private boolean allowPublicFileMyFiles;
+    @Value("${app.security.allow-public-file-public:false}")
+    private boolean allowPublicFilePublic;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
@@ -36,13 +41,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/webhooks/**").permitAll();
-                    if (allowPublicRegister) {
-                        // review-before-edit: enable local manual registration without Clerk auth
-                        auth.requestMatchers("/register").permitAll();
-                    }
-                    if (allowPublicFileUpload) {
-                        // review-before-edit: enable local file upload testing without Clerk auth
-                        auth.requestMatchers("/files/upload").permitAll();
+                    String[] devPublicPaths = devPublicPaths();
+                    if (devPublicPaths.length > 0) {
+                        auth.requestMatchers(devPublicPaths).permitAll();
                     }
                     auth.anyRequest().authenticated();
                 })
@@ -67,5 +68,16 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
+    }
+
+    private String[] devPublicPaths() {
+        return Stream.of(
+                        allowPublicRegister ? "/register" : null,
+                        allowPublicFileUpload ? "/files/upload" : null,
+                        allowPublicFileMyFiles ? "/files/my" : null,
+                        allowPublicFilePublic ? "/files/public/*" : null
+                )
+                .filter(path -> path != null)
+                .toArray(String[]::new);
     }
 }

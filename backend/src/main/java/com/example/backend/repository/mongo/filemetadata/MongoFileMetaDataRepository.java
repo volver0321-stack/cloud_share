@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
@@ -36,6 +37,11 @@ public class MongoFileMetaDataRepository implements FileMetaDataRepository {
     @Override
     public List<FileMetaDataDomain> findByClerkId(String clerkId) {
         return repo.findByClerkId(clerkId).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public Optional<FileMetaDataDomain> findById(String id) {
+        return repo.findById(id).map(mapper::toDomain);
     }
 
     @Override
