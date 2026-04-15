@@ -34,6 +34,10 @@ public class SecurityConfig {
     private boolean allowPublicFileMyFiles;
     @Value("${app.security.allow-public-file-public:false}")
     private boolean allowPublicFilePublic;
+    @Value("${app.security.allow-public-file-download:false}")
+    private boolean allowPublicFileDownload;
+    @Value("${app.security.allow-public-file-delete:false}")
+    private boolean allowPublicFileDelete;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
@@ -75,7 +79,9 @@ public class SecurityConfig {
                         allowPublicRegister ? "/register" : null,
                         allowPublicFileUpload ? "/files/upload" : null,
                         allowPublicFileMyFiles ? "/files/my" : null,
-                        allowPublicFilePublic ? "/files/public/*" : null
+                        allowPublicFilePublic ? "/files/public/*" : null,
+                        allowPublicFileDelete ? "/files/*" : null,
+                        allowPublicFileDownload ? "/files/download/*" : null
                 )
                 .filter(path -> path != null)
                 .toArray(String[]::new);

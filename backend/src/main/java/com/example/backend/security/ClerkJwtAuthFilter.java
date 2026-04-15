@@ -38,6 +38,11 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
     private boolean allowPublicFilePublic;
     @Value("${app.security.dev-public-file-upload-clerk-id:}")
     private String devPublicFileUploadClerkId;
+    @Value("${app.security.allow-public-file-download:false}")
+    private boolean allowPublicFileDownload;
+    @Value("${app.security.allow-public-file-delete:false}")
+    private boolean allowPublicFileDelete;
+
 
     private final ClerkJwksProvider jwksProvider;
 
@@ -121,12 +126,14 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
     private boolean isDevelopmentPublicRequest(HttpServletRequest request) {
         String requestUri = request.getRequestURI();
         return (allowPublicRegister && requestUri.endsWith("/register"))
-                || (allowPublicFilePublic && requestUri.contains("/files/public/"));
+                || (allowPublicFilePublic && requestUri.contains("/files/public/"))
+                || (allowPublicFileDownload && requestUri.contains("/files/download/"));
     }
 
     private boolean isDevelopmentMockAuthenticationRequest(HttpServletRequest request) {
         String requestUri = request.getRequestURI();
         return (allowPublicFileUpload && requestUri.endsWith("/files/upload"))
-                || (allowPublicFileMyFiles && requestUri.endsWith("/files/my"));
+                || (allowPublicFileMyFiles && requestUri.endsWith("/files/my"))
+                || (allowPublicFileDelete && requestUri.matches(".*/files/[^/]+$"));
     }
 }

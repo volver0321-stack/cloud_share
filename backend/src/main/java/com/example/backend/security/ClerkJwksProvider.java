@@ -77,7 +77,8 @@ public class ClerkJwksProvider {
         keyCache.clear();
         keyCache.putAll(newCache);
 
-        lastFetchTime = System.currentTimeMillis();    }
+        lastFetchTime = System.currentTimeMillis();
+    }
 
     private PublicKey createPublicKey(String modulus, String exponent) throws Exception {
         byte[] modulusBytes = Base64.getUrlDecoder().decode(modulus);

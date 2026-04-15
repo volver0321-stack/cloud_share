@@ -132,4 +132,31 @@ public class FileMetaDataService {
             throw cleanupException;
         }
     }
+    public FileMetaDataDomain getDownloadableFileDomain(String id){
+        return fileMetaDataRepository.findById(id).orElseThrow(() -> new RuntimeException("file not found"));
+    }
+
+    public FileMetaDataDTO getDownloadableFileDTO(String id) {
+        return fileMetaDataMapper.toDto(getDownloadableFileDomain(id));
+    }
+
+    public void deleteFile(String id) {
+        try {
+            ProfileDomain currentProfileDomain = profileService.getCurrentProfileDomain();
+            FileMetaDataDomain fileMetaDataDomain = fileMetaDataRepository.findById(id)
+                    .orElseThrow(()->new RuntimeException("file not found"));
+            if (!fileMetaDataDomain.getClerkId().equals(currentProfileDomain.getClerkId())) {
+                throw new RuntimeException("file is not belong to current user");
+            }
+
+            Path filePath = Paths.get(fileMetaDataDomain.getFileLocation());
+            Files.deleteIfExists(filePath);
+
+            fileMetaDataRepository.deleteById(id);
+        } catch (IOException e) {
+            throw new RuntimeException("Error deleting the file");
+        }
+    }
+
+
 }

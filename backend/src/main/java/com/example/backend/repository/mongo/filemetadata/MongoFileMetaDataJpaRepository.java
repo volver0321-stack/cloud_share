@@ -10,6 +10,11 @@ public interface MongoFileMetaDataJpaRepository extends MongoRepository<FileMeta
 
     List<FileMetaDataDocument> findByClerkId(String clerkId);
 
+    @Override
+    void deleteById(String id);
 
     Long countByClerkId(String clerkId);
+
+    @Override
+    <S extends FileMetaDataDocument> S save(S entity);
 }

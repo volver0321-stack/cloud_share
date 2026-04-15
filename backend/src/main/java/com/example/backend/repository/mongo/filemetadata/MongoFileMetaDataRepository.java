@@ -48,4 +48,9 @@ public class MongoFileMetaDataRepository implements FileMetaDataRepository {
     public Long countByClerkId(String clerkId) {
         return repo.countByClerkId(clerkId);
     }
+
+    @Override
+    public void deleteById(String id) {
+        repo.deleteById(id);
+    }
 }

@@ -21,4 +21,6 @@ public interface FileMetaDataRepository {
     Optional<FileMetaDataDomain> findById(String id);
 
     Long countByClerkId(String clerkId);
+
+    void deleteById(String id);
 }
