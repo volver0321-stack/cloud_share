@@ -43,8 +43,8 @@ public class FileController {
     }
 
     @GetMapping("/my")
-    public ResponseEntity<?> getFilesForCurrentUser(){
-       List<FileMetaDataDTO> files =   fileMetaDataService.getFileDTO();
+    public ResponseEntity<?> getFilesForCurrentUser() {
+        List<FileMetaDataDTO> files = fileMetaDataService.getFileDTO();
         return ResponseEntity.ok(files);
     }
 
@@ -69,5 +69,11 @@ public class FileController {
     public ResponseEntity<?> deleteFile(@PathVariable String id) {
         fileMetaDataService.deleteFile(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/toggle-public")
+    public ResponseEntity<?> togglePublic(@PathVariable String id) {
+        FileMetaDataDTO file = fileMetaDataService.togglePublicDTO(id);
+        return ResponseEntity.ok(file);
     }
 }

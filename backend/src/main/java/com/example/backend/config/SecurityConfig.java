@@ -38,6 +38,8 @@ public class SecurityConfig {
     private boolean allowPublicFileDownload;
     @Value("${app.security.allow-public-file-delete:false}")
     private boolean allowPublicFileDelete;
+    @Value("${app.security.allow-public-file-toggle-public:false}")
+    private boolean allowPublicFileTogglePublic;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
@@ -64,7 +66,7 @@ public class SecurityConfig {
 
     private UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("*"));
+        config.setAllowedOrigins(List.of("http://localhost:5173"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         config.setAllowCredentials(true);
@@ -81,6 +83,7 @@ public class SecurityConfig {
                         allowPublicFileMyFiles ? "/files/my" : null,
                         allowPublicFilePublic ? "/files/public/*" : null,
                         allowPublicFileDelete ? "/files/*" : null,
+                        allowPublicFileTogglePublic ? "/files/*/toggle-public" : null,
                         allowPublicFileDownload ? "/files/download/*" : null
                 )
                 .filter(path -> path != null)

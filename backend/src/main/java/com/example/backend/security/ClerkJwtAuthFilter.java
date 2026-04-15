@@ -26,6 +26,7 @@ import java.util.Collections;
 public class ClerkJwtAuthFilter extends OncePerRequestFilter {
 
 
+    private final ClerkJwksProvider jwksProvider;
     @Value("${clerk.issuer}")
     private String clerkIssuer;
     @Value("${app.security.allow-public-register:false}")
@@ -42,33 +43,32 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
     private boolean allowPublicFileDownload;
     @Value("${app.security.allow-public-file-delete:false}")
     private boolean allowPublicFileDelete;
-
-
-    private final ClerkJwksProvider jwksProvider;
+    @Value("${app.security.allow-public-file-toggle-public:false}")
+    private boolean allowPublicFileTogglePublic;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         if (isWebhookRequest(request) || isDevelopmentPublicRequest(request)) {
-            filterChain.doFilter(request,response);
+            filterChain.doFilter(request, response);
             return;
         }
         if (isDevelopmentMockAuthenticationRequest(request)) {
             setDevelopmentAuthentication();
-            filterChain.doFilter(request,response);
+            filterChain.doFilter(request, response);
             return;
         }
-       String authHeader = request.getHeader("Authorization");
+        String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN,"Authorization header missing/invalid");
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Authorization header missing/invalid");
             return;
         }
 
         try {
-            String token =authHeader.substring(7);
+            String token = authHeader.substring(7);
             String[] chunks = token.split("\\.");
             if (chunks.length < 3) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid JWT token ");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid JWT token ");
                 return;
             }
 
@@ -77,7 +77,7 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
             JsonNode node = mapper.readTree(headerJson);
 
             if (!node.has("kid")) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN,"token had is missing");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "token had is missing");
                 return;
             }
             String kid = node.get("kid").asText();
@@ -93,14 +93,13 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
                     .getBody();
 
             String clerkId = claims.getSubject();
-            String role = claims.get("role", String.class );
+            String role = claims.get("role", String.class);
             UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(clerkId, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role)));
             SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-            filterChain.doFilter(request,response);
+            filterChain.doFilter(request, response);
 
         } catch (Exception e) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN,"invalid JWT token:" + e.getMessage());
-            return;
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "invalid JWT token:" + e.getMessage());
         }
 
     }
@@ -134,6 +133,7 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
         String requestUri = request.getRequestURI();
         return (allowPublicFileUpload && requestUri.endsWith("/files/upload"))
                 || (allowPublicFileMyFiles && requestUri.endsWith("/files/my"))
-                || (allowPublicFileDelete && requestUri.matches(".*/files/[^/]+$"));
+                || (allowPublicFileDelete && requestUri.matches(".*/files/[^/]+$"))
+                || (allowPublicFileTogglePublic && requestUri.matches(".*/files/[^/]+/toggle-public$"));
     }
 }

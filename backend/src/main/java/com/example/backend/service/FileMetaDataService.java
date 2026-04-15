@@ -69,7 +69,7 @@ public class FileMetaDataService {
 
 
             List<FileMetaDataDomain> savedFileMetaDataDomainList = fileMetaDataRepository.saveAll(fileMetaDataDomainList);
-            savedFileMetaDataDomainList.forEach(file->log.info("File Upload upload: clerkId = {} ,fileLocation = {}",file.getClerkId(),file.getFileLocation()));
+            savedFileMetaDataDomainList.forEach(file -> log.info("File Upload upload: clerkId = {} ,fileLocation = {}", file.getClerkId(), file.getFileLocation()));
             // review-before-edit: consume credits only after the batch has been persisted
             userCreditsService.consumeCredits(savedFileMetaDataDomainList.size());
             return savedFileMetaDataDomainList;
@@ -88,12 +88,12 @@ public class FileMetaDataService {
         return fileMetaDataMapper.toDto(uploadFilesDomain(files));
     }
 
-    public List<FileMetaDataDomain> getFileDomain(){
+    public List<FileMetaDataDomain> getFileDomain() {
         ProfileDomain currentProfile = profileService.getCurrentProfileDomain();
         return fileMetaDataRepository.findByClerkId(currentProfile.getClerkId());
     }
 
-    public List<FileMetaDataDTO> getFileDTO(){
+    public List<FileMetaDataDTO> getFileDTO() {
         return fileMetaDataMapper.toDto(getFileDomain());
     }
 
@@ -102,7 +102,7 @@ public class FileMetaDataService {
     }
 
     public FileMetaDataDomain getPublicFileDomain(String id) {
-        Optional<FileMetaDataDomain> fileOptional =  fileMetaDataRepository.findById(id);
+        Optional<FileMetaDataDomain> fileOptional = fileMetaDataRepository.findById(id);
         if (fileOptional.isEmpty() || !fileOptional.get().getIsPublic()) {
             throw new RuntimeException("Unable to get the file");
         }
@@ -110,7 +110,7 @@ public class FileMetaDataService {
         return fileOptional.get();
     }
 
-    public FileMetaDataDTO getPublicFileDTO(String id){
+    public FileMetaDataDTO getPublicFileDTO(String id) {
         return fileMetaDataMapper.toDto(getPublicFileDomain(id));
     }
 
@@ -132,7 +132,8 @@ public class FileMetaDataService {
             throw cleanupException;
         }
     }
-    public FileMetaDataDomain getDownloadableFileDomain(String id){
+
+    public FileMetaDataDomain getDownloadableFileDomain(String id) {
         return fileMetaDataRepository.findById(id).orElseThrow(() -> new RuntimeException("file not found"));
     }
 
@@ -144,7 +145,7 @@ public class FileMetaDataService {
         try {
             ProfileDomain currentProfileDomain = profileService.getCurrentProfileDomain();
             FileMetaDataDomain fileMetaDataDomain = fileMetaDataRepository.findById(id)
-                    .orElseThrow(()->new RuntimeException("file not found"));
+                    .orElseThrow(() -> new RuntimeException("file not found"));
             if (!fileMetaDataDomain.getClerkId().equals(currentProfileDomain.getClerkId())) {
                 throw new RuntimeException("file is not belong to current user");
             }
@@ -156,6 +157,24 @@ public class FileMetaDataService {
         } catch (IOException e) {
             throw new RuntimeException("Error deleting the file");
         }
+    }
+
+    public FileMetaDataDomain togglePublicDomain(String id) {
+        ProfileDomain currentProfileDomain = profileService.getCurrentProfileDomain();
+
+        FileMetaDataDomain fileMetaDataDomain = fileMetaDataRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("File not found"));
+
+        if (!fileMetaDataDomain.getClerkId().equals(currentProfileDomain.getClerkId())) {
+            throw new RuntimeException("file is not belong to current user");
+        }
+
+        fileMetaDataDomain.setIsPublic(!Boolean.TRUE.equals(fileMetaDataDomain.getIsPublic()));
+        return fileMetaDataRepository.save(fileMetaDataDomain);
+    }
+
+    public FileMetaDataDTO togglePublicDTO(String id) {
+        return fileMetaDataMapper.toDto(togglePublicDomain(id));
     }
 
 

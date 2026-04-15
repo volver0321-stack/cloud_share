@@ -10,6 +10,7 @@ import Useraccount from './pages/Useraccount';
 import { ThemeProvider } from './components/theme-provider';
 import Landing from './pages/Landing';
 import { RedirectToSignIn, useAuth } from '@clerk/react';
+import { Toaster } from 'react-hot-toast';
 
 const App = () => {
   const ProtectedRoute = ({ children }: { children: ReactNode }) => {
@@ -29,6 +30,7 @@ const App = () => {
   return (
     <>
       <BrowserRouter>
+        <Toaster />
         <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
           <Routes>
             <Route path="/*" element={<Landing />} />
