@@ -10,9 +10,23 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useAuth } from '@clerk/react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { Copy, Download, Eye, File, FileIcon, FileText, Globe, Image, Lock, Music, Trash2, Video } from 'lucide-react';
+import {
+  Copy,
+  Download,
+  Eye,
+  File,
+  FileIcon,
+  FileText,
+  Globe,
+  Image,
+  Lock,
+  Music,
+  Trash2,
+  Video,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate } from 'react-router-dom';
+import apiEndpoints from '@/util/apiEndpoint';
 
 const Myfiles = () => {
   type FileMetaData = {
@@ -26,27 +40,27 @@ const Myfiles = () => {
     uploadedAt: Date;
   };
 
-      const getFileIcon = (file: FileMetaData) => {
-        const extenstion = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const getFileIcon = (file: FileMetaData) => {
+    const extenstion = file.name.split('.').pop()?.toLowerCase() ?? '';
 
-        if (['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'].includes(extenstion)) {
-            return <Image size={18} className="text-purple-500" />
-        }
-
-        if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(extenstion)) {
-            return <Video size={18} className="text-blue-500" />
-        }
-
-        if (['mp3', 'wav', 'ogg', 'flac', 'm4a'].includes(extenstion)) {
-            return <Music size={18} className="text-green-500" />
-        }
-
-        if (['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(extenstion)) {
-            return <FileText size={18} className="text-amber-500" />
-        }
-
-        return <FileIcon size={18} className="text-purple-500" />
+    if (['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'].includes(extenstion)) {
+      return <Image size={18} className="text-purple-500" />;
     }
+
+    if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(extenstion)) {
+      return <Video size={18} className="text-blue-500" />;
+    }
+
+    if (['mp3', 'wav', 'ogg', 'flac', 'm4a'].includes(extenstion)) {
+      return <Music size={18} className="text-green-500" />;
+    }
+
+    if (['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(extenstion)) {
+      return <FileText size={18} className="text-amber-500" />;
+    }
+
+    return <FileIcon size={18} className="text-purple-500" />;
+  };
 
   const [files, setFiles] = useState<FileMetaData[]>([]);
   const { getToken } = useAuth();
@@ -55,10 +69,9 @@ const Myfiles = () => {
   const fetchFiles = useEffectEvent(async () => {
     try {
       const token = await getToken();
-      const response = await axios.get(
-        'http://localhost:8080/api/v1.0/files/my',
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
+      const response = await axios.get(apiEndpoints.FETCH_FILES, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (response.status === 200) {
         console.log(response.data);
         setFiles(response.data);
@@ -73,6 +86,62 @@ const Myfiles = () => {
       toast.error(`ファイルの取得に失敗しました。${message}`);
     }
   });
+
+  const togglePublic = async (fileToUpload: FileMetaData) => {
+    try {
+      const token = await getToken();
+      const response = await axios.patch<FileMetaData>(
+        apiEndpoints.TOGGLE_FILE(fileToUpload.id),
+        {},
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      setFiles((prevFiles) =>
+        prevFiles.map((file) =>
+          file.id === fileToUpload.id
+            ? { ...file, isPublic: response.data.isPublic }
+            : file,
+        ),
+      );
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : '不明なエラーが発生しました。';
+      console.log(error);
+      toast.error(`トグル失敗しました。${message}`);
+    }
+  };
+
+  const handleDownload = async (file: FileMetaData) => {
+    try {
+      const token = await getToken();
+      const response = await axios.get<Blob>(
+        apiEndpoints.DOWNLOAD_FILE(file.id),
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: 'blob',
+        },
+      );
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', file.name);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : '不明なエラーが発生しました。';
+      console.log(error);
+      toast.error(`ダウンロードに失敗しました${message}`);
+    }
+  };
 
   useEffect(() => {
     void fetchFiles();
@@ -144,9 +213,12 @@ const Myfiles = () => {
                       <td className="py-3 px-4 font-medium ">
                         {new Date(file.uploadedAt).toLocaleDateString()}
                       </td>
-                      <td className="py-3 px-4 font-medium ">
+                      <td className="py-3 px-4 font-medium whitespace-nowrap">
                         <div className="flex items-center gap-4">
-                          <button className="flex items-center gap-2 cursor-pointer group">
+                          <button
+                            className="flex items-center gap-2 cursor-pointer group"
+                            onClick={() => togglePublic(file)}
+                          >
                             {file.isPublic ? (
                               <>
                                 <Globe
@@ -182,25 +254,29 @@ const Myfiles = () => {
                             <button
                               title="Download"
                               className="hover:text-success-icon"
+                              onClick={() => handleDownload(file)}
                             >
                               <Download size={18} />
                             </button>
                           </div>
                           <div className="flex justify-center">
-                            <button className="hover:text-warning-icon"
-                            title='Delete'>
+                            <button
+                              className="hover:text-warning-icon"
+                              title="Delete"
+                            >
                               <Trash2 size={18} />
                             </button>
                           </div>
                           <div className="flex justify-center">
                             {file.isPublic ? (
-                              <Link to={'/files/${file.id}'} className='hover:text-brand-icon-secondary'>
+                              <Link
+                                to={'/files/${file.id}'}
+                                className="hover:text-brand-icon-secondary"
+                              >
                                 <Eye size={18} />
                               </Link>
-                            ):(
-                              <>
-                              
-                              </>
+                            ) : (
+                              <></>
                             )}
                           </div>
                         </div>

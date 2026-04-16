@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useUser } from '@clerk/react';
 import {
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
+import { CloudShareLogo } from '@/components/cloud-share-logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -80,9 +81,7 @@ const getInitials = (name?: string | null) => {
     .toUpperCase();
 };
 
-export function AppSidebar({
-  ...props
-}: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const location = useLocation();
   const { user } = useUser();
 
@@ -93,8 +92,8 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton asChild size="lg">
               <Link to="/dashboard">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-brand text-brand-foreground">
-                  <img src="/share.svg" alt="Cloud Share logo" className="size-4" />
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg">
+                  <CloudShareLogo className="size-4 text-brand" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">Cloud Share</span>
@@ -148,7 +147,10 @@ export function AppSidebar({
             >
               <Link to="/useraccount">
                 <Avatar className="size-8">
-                  <AvatarImage src={user?.imageUrl} alt={user?.fullName ?? 'User'} />
+                  <AvatarImage
+                    src={user?.imageUrl}
+                    alt={user?.fullName ?? 'User'}
+                  />
                   <AvatarFallback>{getInitials(user?.fullName)}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
@@ -156,7 +158,8 @@ export function AppSidebar({
                     {user?.fullName ?? 'Cloud Share User'}
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {user?.primaryEmailAddress?.emailAddress ?? 'アカウント設定'}
+                    {user?.primaryEmailAddress?.emailAddress ??
+                      'アカウント設定'}
                   </span>
                 </div>
               </Link>

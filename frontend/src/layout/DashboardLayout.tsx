@@ -2,6 +2,7 @@ import { CreditCard } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { AppSidebar } from '@/components/app-sidebar';
+import { CloudShareLogo } from '@/components/cloud-share-logo';
 import { ModeToggle } from '@/components/mode-toggle';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -42,11 +43,7 @@ const DashboardLayout = ({
               <div className="flex flex-1 items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex size-10 items-center justify-center rounded-xl bg-brand-muted text-brand">
-                    <img
-                      src="/share.svg"
-                      alt="Cloud Share logo"
-                      className="size-5"
-                    />
+                    <CloudShareLogo className="size-5 text-brand" />
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{title}</p>
