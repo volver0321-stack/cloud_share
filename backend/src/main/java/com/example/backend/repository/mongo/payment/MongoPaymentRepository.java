@@ -12,6 +12,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
+//@Profile("!aws")
 public class MongoPaymentRepository implements PaymentRepository {
 
     private final MongoPaymentJpaRepository repository;

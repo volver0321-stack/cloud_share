@@ -44,6 +44,8 @@ public class SecurityConfig {
     private boolean allowPublicFileTogglePublic;
     @Value("${app.security.allow-public-user-credits:false}")
     private boolean allowPublicUserCredits;
+    @Value("${app.cors.allowed-origins:http://localhost:5173}")
+    private String allowedOrigins;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
@@ -70,7 +72,7 @@ public class SecurityConfig {
 
     private UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOrigins(parseAllowedOrigins());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         config.setAllowCredentials(true);
@@ -93,5 +95,12 @@ public class SecurityConfig {
                 )
                 .filter(path -> path != null)
                 .toArray(String[]::new);
+    }
+
+    private List<String> parseAllowedOrigins() {
+        return Stream.of(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isBlank())
+                .toList();
     }
 }

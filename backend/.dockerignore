@@ -1,0 +1,8 @@
+target
+.idea
+.m2
+upload/*
+!upload/.gitkeep
+.env
+.env.*
+.DS_Store

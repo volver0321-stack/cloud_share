@@ -11,6 +11,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
+//@Profile("!aws")
 public class MongoFileMetaDataRepository implements FileMetaDataRepository {
 
     private final MongoFileMetaDataJpaRepository repo;

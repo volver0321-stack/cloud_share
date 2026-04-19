@@ -11,6 +11,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
+//@Profile("!aws")
 public class MongoUserCreditsRepository implements UserCreditsRepository {
 
     private final MongoUserCreditsJpaRepository repo;

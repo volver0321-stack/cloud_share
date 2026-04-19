@@ -10,6 +10,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
+//@Profile("!aws")
 public class MongoProfileRepository implements ProfileRepository {
 
     private final MongoProfileJpaRepository repo;

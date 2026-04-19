@@ -15,38 +15,11 @@ import { Download, FileText, Loader2, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
-
-type PublicFile = {
-  id: string;
-  name: string;
-  type: string;
-  size: number;
-  uploadedAt: string;
-};
-
-const formatFileSize = (size: number) => {
-  if (size < 1024) {
-    return `${size} B`;
-  }
-
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`;
-  }
-
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
-};
-
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat('ja-JP', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value));
+import type { FileMetaData } from '@/types/api';
+import { formatDate, formatFileSize } from '@/util/formatters';
 
 const PublicFileView = () => {
-  const [file, setFile] = useState<PublicFile | null>(null);
+  const [file, setFile] = useState<FileMetaData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const { fileId } = useParams();
@@ -61,7 +34,7 @@ const PublicFileView = () => {
 
       setIsLoading(true);
       try {
-        const response = await axios.get<PublicFile>(
+        const response = await axios.get<FileMetaData>(
           apiEndpoints.PUBLIC_FILE(fileId),
         );
         setFile(response.data);
@@ -102,7 +75,6 @@ const PublicFileView = () => {
         : error instanceof Error
           ? error.message
           : '不明なエラーが発生しました。';
-      console.log(error);
       toast.error(`ダウンロードに失敗しました${message}`);
     }
   };

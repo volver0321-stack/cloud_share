@@ -49,7 +49,6 @@ export const UserCreditProvider = ({ children }: { children: ReactNode }) => {
   }, [fetchUserCredits, isSignedIn]);
 
   const updateCredits = useCallback((newCredits: SetStateAction<number>) => {
-    console.log('Updating credits to:', newCredits);
     setCredits(newCredits);
   }, []);
 
