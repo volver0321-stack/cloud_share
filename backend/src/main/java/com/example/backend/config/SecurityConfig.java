@@ -36,17 +36,21 @@ public class SecurityConfig {
     private boolean allowPublicFilePublic;
     @Value("${app.security.allow-public-file-download:false}")
     private boolean allowPublicFileDownload;
+    @Value("${app.security.allow-public-file-preview:false}")
+    private boolean allowPublicFilePreview;
     @Value("${app.security.allow-public-file-delete:false}")
     private boolean allowPublicFileDelete;
     @Value("${app.security.allow-public-file-toggle-public:false}")
     private boolean allowPublicFileTogglePublic;
+    @Value("${app.security.allow-public-user-credits:false}")
+    private boolean allowPublicUserCredits;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/webhooks/**").permitAll();
+                    auth.requestMatchers("/webhooks/**", "/files/public/**").permitAll();
                     String[] devPublicPaths = devPublicPaths();
                     if (devPublicPaths.length > 0) {
                         auth.requestMatchers(devPublicPaths).permitAll();
@@ -81,9 +85,10 @@ public class SecurityConfig {
                         allowPublicRegister ? "/register" : null,
                         allowPublicFileUpload ? "/files/upload" : null,
                         allowPublicFileMyFiles ? "/files/my" : null,
-                        allowPublicFilePublic ? "/files/public/*" : null,
                         allowPublicFileDelete ? "/files/*" : null,
+                        allowPublicFilePreview ? "/files/preview/*" : null,
                         allowPublicFileTogglePublic ? "/files/*/toggle-public" : null,
+                        allowPublicUserCredits ? "/users/credits" : null,
                         allowPublicFileDownload ? "/files/download/*" : null
                 )
                 .filter(path -> path != null)

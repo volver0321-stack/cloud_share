@@ -7,9 +7,9 @@ import com.example.backend.mapper.UserCreditsMapper;
 import com.example.backend.repository.UserCreditsRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -61,6 +61,17 @@ public class UserCreditsService {
 
         // review-before-edit: apply the successful upload charge as a single update
         userCreditsDomain.setCredits(userCreditsDomain.getCredits() - creditsToConsume);
+        return userCreditsRepository.save(userCreditsDomain);
+    }
+
+    public UserCreditsDomain addCredits(String clerkId, int creditsToAdd) {
+        UserCreditsDomain userCreditsDomain = getUserCreditsDomain(clerkId);
+
+        if (creditsToAdd <= 0) {
+            return userCreditsDomain;
+        }
+
+        userCreditsDomain.setCredits(userCreditsDomain.getCredits() + creditsToAdd);
         return userCreditsRepository.save(userCreditsDomain);
     }
 

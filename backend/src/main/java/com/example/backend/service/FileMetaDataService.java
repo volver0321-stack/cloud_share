@@ -141,6 +141,27 @@ public class FileMetaDataService {
         return fileMetaDataMapper.toDto(getDownloadableFileDomain(id));
     }
 
+    public FileMetaDataDomain getPreviewableFileDomain(String id) {
+        FileMetaDataDomain fileMetaDataDomain = fileMetaDataRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("file not found"));
+
+        if (Boolean.TRUE.equals(fileMetaDataDomain.getIsPublic())) {
+            return fileMetaDataDomain;
+        }
+
+        ProfileDomain currentProfileDomain = profileService.getCurrentProfileDomain();
+        if (!fileMetaDataDomain.getClerkId().equals(currentProfileDomain.getClerkId())) {
+            throw new RuntimeException("file is not belong to current user");
+        }
+
+        return fileMetaDataDomain;
+
+    }
+
+    public FileMetaDataDTO getPreviewableFileDTO(String id) {
+        return fileMetaDataMapper.toDto(getPreviewableFileDomain(id));
+    }
+
     public void deleteFile(String id) {
         try {
             ProfileDomain currentProfileDomain = profileService.getCurrentProfileDomain();

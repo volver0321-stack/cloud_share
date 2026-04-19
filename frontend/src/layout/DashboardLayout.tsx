@@ -1,5 +1,5 @@
 import { CreditCard } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
 import { AppSidebar } from '@/components/app-sidebar';
 import { CloudShareLogo } from '@/components/cloud-share-logo';
@@ -12,6 +12,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useUserCredit } from '@/hooks/useUserCredit';
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -20,14 +21,18 @@ type DashboardLayoutProps = {
   actions?: ReactNode;
 };
 
-const CURRENT_CREDITS = '00';
-
 const DashboardLayout = ({
   children,
   title,
   description,
   actions,
 }: DashboardLayoutProps) => {
+  const { credits, fetchUserCredits } = useUserCredit();
+
+  useEffect(() => {
+    fetchUserCredits();
+  }, [fetchUserCredits]);
+
   return (
     <TooltipProvider>
       <SidebarProvider>
@@ -57,7 +62,7 @@ const DashboardLayout = ({
                 <div className="flex items-center gap-3">
                   <Badge variant="outline" className="h-7 gap-1.5 px-2.5">
                     <CreditCard className="size-3.5" />
-                    {`現在のクレジット: ${CURRENT_CREDITS} credits`}
+                    {`現在のクレジット: ${credits} credits`}
                   </Badge>
                   {actions}
                   <ModeToggle />

@@ -2,14 +2,31 @@ const BASE_URL = 'http://localhost:8080/api/v1.0';
 
 interface ApiEndpoints {
   FETCH_FILES: string;
+  GET_CREDITS: string;
   TOGGLE_FILE: (id: string) => string;
   DOWNLOAD_FILE: (id: string) => string;
+  PREVIEW_FILE: (id: string) => string;
+  DELETE_FILE: (id: string) => string;
+  PUBLIC_FILE: (id: string) => string;
+  PUBLIC_DOWNLOAD_FILE: (id: string) => string;
+  UPLOAD_FILE: string;
+  CREATE_CHECKOUT_SESSION: string;
+  PAYMENT_HISTORY: string;
+
 }
 
 const apiEndpoints: ApiEndpoints = {
   FETCH_FILES: `${BASE_URL}/files/my`,
+  GET_CREDITS: `${BASE_URL}/users/credits`,
   TOGGLE_FILE: (id) => `${BASE_URL}/files/${id}/toggle-public`,
   DOWNLOAD_FILE: (id) => `${BASE_URL}/files/download/${id}`,
+  PREVIEW_FILE: (id) => `${BASE_URL}/files/preview/${id}`,
+  DELETE_FILE: (id) => `${BASE_URL}/files/${id}`,
+  PUBLIC_FILE: (id) => `${BASE_URL}/files/public/${id}`,
+  PUBLIC_DOWNLOAD_FILE: (id) => `${BASE_URL}/files/public/${id}/download`,
+  UPLOAD_FILE: `${BASE_URL}/files/upload`,
+  CREATE_CHECKOUT_SESSION: `${BASE_URL}/payments/checkout-sessions`,
+  PAYMENT_HISTORY: `${BASE_URL}/payments/history`,
 };
 
 export default apiEndpoints;

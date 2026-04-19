@@ -57,38 +57,34 @@ export const pricingPlans = [
     description: 'まずは気軽に始めたい方向け',
     features: [
       'ファイルアップロード 5件',
-      '基本的なファイル共有',
+      'ファイル共有',
       '7日間のファイル保持',
-      'メールサポート',
     ],
     cta: 'Get Started',
     highlighted: false,
   },
   {
+    planId: 'premium',
     name: 'Premium',
     price: '¥500',
     description: 'より多く利用する個人向け',
     features: [
-      'ファイルアップロード 500件',
-      '高度なファイル共有',
+      'ファイルアップロード 100件',
+      'ファイル共有',
       '30日間のファイル保持',
-      '優先メールサポート',
-      'ファイル分析',
     ],
     cta: 'Go Premium',
     highlighted: true,
   },
   {
+    planId: 'ultimate',
     name: 'Ultimate',
     price: '¥2500',
     description: 'チーム・法人利用向け',
     features: [
-      'ファイルアップロード 5000件',
-      'チーム共有機能',
+      'ファイルアップロード 1000件',
+      'ファイル共有',
       '無制限のファイル保持',
-      '24時間365日の優先サポート',
-      '高度な分析',
-      'APIアクセス',
     ],
     cta: 'Go Ultimate',
     highlighted: false,
@@ -130,6 +126,5 @@ export const sideMenuBarOptions = [
     path: '/transactions',
   },
 ];
-
 
 export type sideMenuBarOption = (typeof sideMenuBarOptions)[number];

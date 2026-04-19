@@ -11,7 +11,6 @@ import { useAuth } from '@clerk/react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import {
-  Copy,
   Download,
   Eye,
   File,
@@ -21,12 +20,13 @@ import {
   Image,
   Lock,
   Music,
-  Trash2,
   Video,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import apiEndpoints from '@/util/apiEndpoint';
+import DeleteDialog from '@/components/DeleteDialog';
+import ShareDialog from '@/components/ShareDialog';
 
 const Myfiles = () => {
   type FileMetaData = {
@@ -65,6 +65,16 @@ const Myfiles = () => {
   const [files, setFiles] = useState<FileMetaData[]>([]);
   const { getToken } = useAuth();
   const navigate = useNavigate();
+  const [shareModel, setShareModel] = useState<{
+    fileId: string | null;
+    link: string | null;
+  }>({ fileId: null, link: null });
+
+  // opens the share link model
+  const openShareModel = (fileId:string) => {
+    const link = `${window.location.origin}/file/${fileId}`;
+    setShareModel({ fileId, link });
+  };
 
   const fetchFiles = useEffectEvent(async () => {
     try {
@@ -143,6 +153,71 @@ const Myfiles = () => {
     }
   };
 
+  const handleDelete = async (file: FileMetaData) => {
+    const token = await getToken();
+    const response = await axios.delete(apiEndpoints.DELETE_FILE(file.id), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    try {
+      if (response.status === 204) {
+        setFiles((prevFiles) => prevFiles.filter((f) => f.id !== file.id));
+        toast.success('ファイルを削除しました。');
+      } else {
+        toast.error('ファイルの削除に失敗しました。');
+      }
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : '不明なエラーが発生しました。';
+      console.log(error);
+      toast.error(`ダウンロードに失敗しました${message}`);
+    }
+  };
+
+  const handleOpenInNewTab = async (file: FileMetaData) => {
+    const previewTab = window.open('', '_blank');
+    if (!previewTab) {
+      toast.error(
+        '別タブを開けませんでした。ブラウザの設定を確認してください。',
+      );
+      return;
+    }
+    previewTab.document.body.textContent = 'Loading...';
+    previewTab.opener = null;
+
+    try {
+      const token = await getToken();
+      const response = await axios.get<Blob>(
+        apiEndpoints.PREVIEW_FILE(file.id),
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: 'blob',
+        },
+      );
+
+      // review-before-edit: use the inline preview API instead of the download response.
+      const blob = new Blob([response.data], {
+        type: response.headers['content-type'] || file.type,
+      });
+      const url = window.URL.createObjectURL(blob);
+      previewTab.location.href = url;
+      previewTab.addEventListener('beforeunload', () => {
+        window.URL.revokeObjectURL(url);
+      });
+    } catch (error) {
+      previewTab.close();
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : '不明なエラーが発生しました。';
+      console.log(error);
+      toast.error(`ファイルを開けませんでした。${message}`);
+    }
+  };
+
   useEffect(() => {
     void fetchFiles();
   }, []);
@@ -204,7 +279,13 @@ const Myfiles = () => {
                       <td className="py-3 px-4 font-medium whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           {getFileIcon(file)}
-                          {file.name}
+                          <button
+                            type="button"
+                            className="cursor-pointer text-left hover:text-brand-icon-secondary hover:underline"
+                            onClick={() => handleOpenInNewTab(file)}
+                          >
+                            {file.name}
+                          </button>
                         </div>
                       </td>
                       <td className="py-3 px-4 font-medium whitespace-nowrap">
@@ -239,12 +320,13 @@ const Myfiles = () => {
                             )}
                           </button>
                           {file.isPublic && (
-                            <button className="flex items-center gap-2 cursor-pointer group text-brand-icon-secondary">
-                              <Copy size={16} />
-                              <span className="group-hover:underline">
-                                Share Link
-                              </span>
-                            </button>
+                            <ShareDialog
+                              title={'Share link'}
+                              description={
+                                'このリンクを知っている人は誰でも見ることができます'}
+                              link={shareModel.fileId === file.id ? shareModel.link! : ''}
+                              openShareModel={()=>openShareModel(file.id)}
+                            />
                           )}
                         </div>
                       </td>
@@ -259,22 +341,23 @@ const Myfiles = () => {
                               <Download size={18} />
                             </button>
                           </div>
-                          <div className="flex justify-center">
-                            <button
-                              className="hover:text-warning-icon"
-                              title="Delete"
-                            >
-                              <Trash2 size={18} />
-                            </button>
-                          </div>
+                          <DeleteDialog
+                            title={'ファイルを削除しますか'}
+                            description={`${file.name}を削除しますか？この操作は取り消せません。`}
+                            confirmLabel={'削除'}
+                            cancelLabel="キャンセル"
+                            handleDelete={() => handleDelete(file)}
+                          />
                           <div className="flex justify-center">
                             {file.isPublic ? (
-                              <Link
-                                to={'/files/${file.id}'}
+                              <button
+                                type="button"
+                                title="Open in new tab"
                                 className="hover:text-brand-icon-secondary"
+                                onClick={() => handleOpenInNewTab(file)}
                               >
                                 <Eye size={18} />
-                              </Link>
+                              </button>
                             ) : (
                               <></>
                             )}

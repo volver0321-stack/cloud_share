@@ -1,4 +1,4 @@
-import { useUser } from '@clerk/react';
+import { useAuth, useUser } from '@clerk/react';
 
 import DashboardLayout from '@/layout/DashboardLayout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 const getInitials = (name?: string | null) => {
   if (!name) {
@@ -23,7 +24,8 @@ const getInitials = (name?: string | null) => {
     .toUpperCase();
 };
 
-const Useraccount = () => {
+const UserAccount = () => {
+  const {signOut} = useAuth();
   const { user } = useUser();
 
   return (
@@ -35,7 +37,7 @@ const Useraccount = () => {
         <CardHeader>
           <CardTitle>アカウント</CardTitle>
           <CardDescription>
-            shadcn コンポーネントで構成したシンプルなアカウント情報です。
+            アカウント情報を確認できます。
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -53,6 +55,11 @@ const Useraccount = () => {
             <p className="text-sm text-muted-foreground">
               ユーザーID: {user?.id ?? '未取得'}
             </p>
+            <div className="mt-5">
+            <Button variant="outline" className='py-3 px-5' size="sm" onClick={() => signOut()}>
+              サインアウト
+            </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -60,4 +67,4 @@ const Useraccount = () => {
   );
 };
 
-export default Useraccount;
+export default UserAccount;

@@ -41,14 +41,18 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
     private String devPublicFileUploadClerkId;
     @Value("${app.security.allow-public-file-download:false}")
     private boolean allowPublicFileDownload;
+    @Value("${app.security.allow-public-file-preview:false}")
+    private boolean allowPublicFilePreview;
     @Value("${app.security.allow-public-file-delete:false}")
     private boolean allowPublicFileDelete;
     @Value("${app.security.allow-public-file-toggle-public:false}")
     private boolean allowPublicFileTogglePublic;
+    @Value("${app.security.allow-public-user-credits:false}")
+    private boolean allowPublicUserCredits;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        if (isWebhookRequest(request) || isDevelopmentPublicRequest(request)) {
+        if (isWebhookRequest(request) || isPublicFileRequest(request) || isDevelopmentPublicRequest(request)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -122,10 +126,13 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
         return request.getRequestURI().contains("/webhooks");
     }
 
+    private boolean isPublicFileRequest(HttpServletRequest request) {
+        return request.getRequestURI().contains("/files/public/");
+    }
+
     private boolean isDevelopmentPublicRequest(HttpServletRequest request) {
         String requestUri = request.getRequestURI();
         return (allowPublicRegister && requestUri.endsWith("/register"))
-                || (allowPublicFilePublic && requestUri.contains("/files/public/"))
                 || (allowPublicFileDownload && requestUri.contains("/files/download/"));
     }
 
@@ -133,7 +140,10 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
         String requestUri = request.getRequestURI();
         return (allowPublicFileUpload && requestUri.endsWith("/files/upload"))
                 || (allowPublicFileMyFiles && requestUri.endsWith("/files/my"))
+                || (allowPublicFilePreview && requestUri.matches(".*/files/preview/[^/]+$"))
                 || (allowPublicFileDelete && requestUri.matches(".*/files/[^/]+$"))
-                || (allowPublicFileTogglePublic && requestUri.matches(".*/files/[^/]+/toggle-public$"));
+                || (allowPublicFileTogglePublic && requestUri.matches(".*/files/[^/]+/toggle-public$"))
+                || (allowPublicUserCredits && requestUri.contains("/users/credits"))
+                ;
     }
 }
