@@ -16,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -52,6 +54,7 @@ public class PaymentService {
                             .setMode(SessionCreateParams.Mode.PAYMENT)
                             .setSuccessUrl(successUrl)
                             .setCancelUrl(cancelUrl)
+                            .setExpiresAt(Instant.now().plus(Duration.ofMinutes(30)).getEpochSecond())
                             .addLineItem(
                                     SessionCreateParams.LineItem.builder()
                                             .setQuantity(1L)
@@ -97,7 +100,7 @@ public class PaymentService {
         }
 
         if (!"PENDING".equals(paymentDomain.getStatus())) {
-            throw new RuntimeException("payment is not pedding:" + sessionId);
+            throw new RuntimeException("payment is not Pending:" + sessionId);
         }
 
         userCreditsService.addCredits(

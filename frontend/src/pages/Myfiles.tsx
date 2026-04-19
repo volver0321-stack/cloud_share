@@ -76,6 +76,10 @@ const Myfiles = () => {
     setShareModel({ fileId, link });
   };
 
+  const openPublicPreview = (fileId: string) => {
+    window.open(`/file/${fileId}`, '_blank', 'noopener,noreferrer');
+  };
+
   const fetchFiles = useEffectEvent(async () => {
     try {
       const token = await getToken();
@@ -83,7 +87,6 @@ const Myfiles = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.status === 200) {
-        console.log(response.data);
         setFiles(response.data);
       }
     } catch (error) {
@@ -118,7 +121,6 @@ const Myfiles = () => {
         : error instanceof Error
           ? error.message
           : '不明なエラーが発生しました。';
-      console.log(error);
       toast.error(`トグル失敗しました。${message}`);
     }
   };
@@ -148,17 +150,17 @@ const Myfiles = () => {
         : error instanceof Error
           ? error.message
           : '不明なエラーが発生しました。';
-      console.log(error);
       toast.error(`ダウンロードに失敗しました${message}`);
     }
   };
 
   const handleDelete = async (file: FileMetaData) => {
-    const token = await getToken();
-    const response = await axios.delete(apiEndpoints.DELETE_FILE(file.id), {
-      headers: { Authorization: `Bearer ${token}` },
-    });
     try {
+      const token = await getToken();
+      const response = await axios.delete(apiEndpoints.DELETE_FILE(file.id), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
       if (response.status === 204) {
         setFiles((prevFiles) => prevFiles.filter((f) => f.id !== file.id));
         toast.success('ファイルを削除しました。');
@@ -171,8 +173,7 @@ const Myfiles = () => {
         : error instanceof Error
           ? error.message
           : '不明なエラーが発生しました。';
-      console.log(error);
-      toast.error(`ダウンロードに失敗しました${message}`);
+      toast.error(`ファイルの削除に失敗しました。${message}`);
     }
   };
 
@@ -213,7 +214,6 @@ const Myfiles = () => {
         : error instanceof Error
           ? error.message
           : '不明なエラーが発生しました。';
-      console.log(error);
       toast.error(`ファイルを開けませんでした。${message}`);
     }
   };
@@ -354,7 +354,7 @@ const Myfiles = () => {
                                 type="button"
                                 title="Open in new tab"
                                 className="hover:text-brand-icon-secondary"
-                                onClick={() => handleOpenInNewTab(file)}
+                                onClick={() => openPublicPreview(file.id)}
                               >
                                 <Eye size={18} />
                               </button>

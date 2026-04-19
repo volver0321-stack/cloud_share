@@ -21,43 +21,8 @@ import axios from 'axios';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-
-type PaymentHistory = {
-  orderId: string;
-  planId: string;
-  amount: number;
-  currency: string;
-  creditsAdded: number;
-  status: string;
-  transactionDate: string;
-};
-
-const formatAmount = (amount: number, currency: string) =>
-  new Intl.NumberFormat('ja-JP', {
-    style: 'currency',
-    currency: currency.toUpperCase(),
-  }).format(amount);
-
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat('ja-JP', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value));
-
-const statusVariant = (status: string) => {
-  if (status === 'SUCCEEDED') {
-    return 'default';
-  }
-
-  if (status === 'PENDING') {
-    return 'secondary';
-  }
-
-  return 'outline';
-};
+import type { PaymentHistory } from '@/types/api';
+import { formatAmount, formatDate, statusVariant } from '@/util/formatters';
 
 const Transaction = () => {
   const [payments, setPayments] = useState<PaymentHistory[]>([]);

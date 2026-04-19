@@ -35,9 +35,9 @@ const DashboardLayout = ({
 
   return (
     <TooltipProvider>
-      <SidebarProvider>
+      <SidebarProvider className="h-svh min-h-0 overflow-hidden">
         <AppSidebar />
-        <SidebarInset>
+        <SidebarInset className="h-svh min-h-0 overflow-hidden">
           <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
             <div className="flex w-full items-center gap-2 px-4">
               <SidebarTrigger className="ml-1" />
@@ -70,7 +70,9 @@ const DashboardLayout = ({
               </div>
             </div>
           </header>
-          <div className="flex flex-1 flex-col gap-4 p-4 pt-4">{children}</div>
+          <main className="min-h-0 flex-1 overflow-y-auto p-4 pt-4">
+            <div className="flex flex-col gap-4">{children}</div>
+          </main>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
