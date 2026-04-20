@@ -131,8 +131,7 @@ public class PaymentService {
     public List<PaymentHistoryDTO> getPaymentHistory() {
         ProfileDomain currentProfileDomain = profileService.getCurrentProfileDomain();
 
-        return paymentMapper.toHistoryDto(paymentRepository.findByClerkIdOrderByTransactionDateDesc(currentProfileDomain.getClerkId()));
-
-
+        return paymentMapper.toHistoryDto(paymentRepository.findByClerkIdAndStatusOrderByTransactionDateDesc(currentProfileDomain.getClerkId(), "SUCCEEDED"));
+        
     }
 }

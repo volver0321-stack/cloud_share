@@ -4,13 +4,14 @@ import com.example.backend.domain.ProfileDomain;
 import com.example.backend.mapper.ProfileMapper;
 import com.example.backend.repository.ProfileRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-//@Profile("!aws")
+@Profile("!aws")
 public class MongoProfileRepository implements ProfileRepository {
 
     private final MongoProfileJpaRepository repo;

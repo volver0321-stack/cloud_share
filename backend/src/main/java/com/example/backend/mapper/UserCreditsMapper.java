@@ -1,8 +1,9 @@
 package com.example.backend.mapper;
 
-import com.example.backend.document.UserCreditsDocument;
 import com.example.backend.domain.UserCreditsDomain;
 import com.example.backend.dto.UserCreditsDTO;
+import com.example.backend.repository.dynamodb.usercredits.UserCreditsItem;
+import com.example.backend.repository.mongo.document.UserCreditsDocument;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
@@ -15,6 +16,11 @@ public interface UserCreditsMapper {
     UserCreditsDTO toDto(UserCreditsDomain domain);
 
     UserCreditsDomain toNewDomain(UserCreditsDTO dto);
+
+
+    UserCreditsDomain toDomain(UserCreditsItem item);
+
+    UserCreditsItem toItem(UserCreditsDomain domain);
 
     default void updateDomain(UserCreditsDomain target, UserCreditsDTO source) {
         if (target == null || source == null) {

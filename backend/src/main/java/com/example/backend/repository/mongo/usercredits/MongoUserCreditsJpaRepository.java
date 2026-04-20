@@ -1,6 +1,6 @@
 package com.example.backend.repository.mongo.usercredits;
 
-import com.example.backend.document.UserCreditsDocument;
+import com.example.backend.repository.mongo.document.UserCreditsDocument;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.Optional;
