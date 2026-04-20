@@ -46,6 +46,8 @@ public class SecurityConfig {
     private boolean allowPublicUserCredits;
     @Value("${app.cors.allowed-origins:http://localhost:5173}")
     private String allowedOrigins;
+    @Value("${app.security.allow-public-payments:false}")
+    private boolean allowPublicPayments;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
@@ -91,7 +93,8 @@ public class SecurityConfig {
                         allowPublicFilePreview ? "/files/preview/*" : null,
                         allowPublicFileTogglePublic ? "/files/*/toggle-public" : null,
                         allowPublicUserCredits ? "/users/credits" : null,
-                        allowPublicFileDownload ? "/files/download/*" : null
+                        allowPublicFileDownload ? "/files/download/*" : null,
+                        allowPublicPayments ? "/payments/**" : null
                 )
                 .filter(path -> path != null)
                 .toArray(String[]::new);

@@ -53,6 +53,7 @@ export default function Dashboard() {
     const fetchDashboardData = async () => {
       try {
         const token = await getToken();
+        console.log('Clerk token:', token);
         const headers = { Authorization: `Bearer ${token}` };
 
         const [filesResponse, paymentsResponse] = await Promise.all([

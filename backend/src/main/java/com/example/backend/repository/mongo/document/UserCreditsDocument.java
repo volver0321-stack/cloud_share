@@ -1,5 +1,4 @@
-package com.example.backend.document;
-
+package com.example.backend.repository.mongo.document;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,22 +7,16 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.LocalDateTime;
-
-@Document(collection = "files")
+@Document(collection = "user_credits")
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Data
-public class FileMetaDataDocument {
+public class UserCreditsDocument {
+
     @Id
     private String id;
-    private String name;
-    private String type;
-    private Long size;
     private String clerkId;
-    private Boolean isPublic;
-    private String fileLocation;
-    private LocalDateTime uploadedAt;
-
+    private Integer credits;
+    private String plan;
 }

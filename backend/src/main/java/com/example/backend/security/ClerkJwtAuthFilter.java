@@ -49,6 +49,8 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
     private boolean allowPublicFileTogglePublic;
     @Value("${app.security.allow-public-user-credits:false}")
     private boolean allowPublicUserCredits;
+    @Value("${app.security.allow-public-payments:false}")
+    private boolean allowPublicPayments;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -144,6 +146,7 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
                 || (allowPublicFileDelete && requestUri.matches(".*/files/[^/]+$"))
                 || (allowPublicFileTogglePublic && requestUri.matches(".*/files/[^/]+/toggle-public$"))
                 || (allowPublicUserCredits && requestUri.contains("/users/credits"))
+                || (allowPublicPayments && requestUri.contains("/payments/"))
                 ;
     }
 }

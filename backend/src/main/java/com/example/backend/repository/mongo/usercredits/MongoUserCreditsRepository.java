@@ -5,13 +5,14 @@ import com.example.backend.domain.UserCreditsDomain;
 import com.example.backend.mapper.UserCreditsMapper;
 import com.example.backend.repository.UserCreditsRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-//@Profile("!aws")
+@Profile("!aws")
 public class MongoUserCreditsRepository implements UserCreditsRepository {
 
     private final MongoUserCreditsJpaRepository repo;

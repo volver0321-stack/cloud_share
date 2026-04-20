@@ -1,6 +1,6 @@
 package com.example.backend.repository.mongo.payment;
 
-import com.example.backend.document.PaymentDocument;
+import com.example.backend.repository.mongo.document.PaymentDocument;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;

@@ -1,8 +1,9 @@
 package com.example.backend.mapper;
 
-import com.example.backend.document.ProfileDocument;
 import com.example.backend.domain.ProfileDomain;
 import com.example.backend.dto.ProfileDTO;
+import com.example.backend.repository.dynamodb.profile.ProfileItem;
+import com.example.backend.repository.mongo.document.ProfileDocument;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
@@ -15,6 +16,10 @@ public interface ProfileMapper {
     ProfileDTO toDto(ProfileDomain profileDomain);
 
     ProfileDomain toNewDomain(ProfileDTO dto);
+
+    ProfileDomain toDomain(ProfileItem item);
+
+    ProfileItem toItem(ProfileDomain profileDomain);
 
     default void updateDomain(ProfileDomain target, ProfileDTO source) {
         if (target == null || source == null) {
