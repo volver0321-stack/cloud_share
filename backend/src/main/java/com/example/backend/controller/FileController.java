@@ -4,6 +4,7 @@ package com.example.backend.controller;
 import com.example.backend.dto.FileMetaDataDTO;
 import com.example.backend.dto.UserCreditsDTO;
 import com.example.backend.service.FileMetaDataService;
+import com.example.backend.service.FileStorageService;
 import com.example.backend.service.UserCreditsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -32,6 +33,7 @@ public class FileController {
 
     private final FileMetaDataService fileMetaDataService;
     private final UserCreditsService userCreditsService;
+    private final FileStorageService fileStorageService;
 
     @PostMapping("/upload")
     public ResponseEntity<?> uploadFiles(@RequestPart("files") MultipartFile[] files) throws IOException {
@@ -72,8 +74,7 @@ public class FileController {
     @GetMapping("/download/{id}")
     public ResponseEntity<Resource> download(@PathVariable String id) throws MalformedURLException {
         FileMetaDataDTO downloadableFile = fileMetaDataService.getDownloadableFileDTO(id);
-        Path path = Paths.get(downloadableFile.getFileLocation());
-        Resource resource = new UrlResource(path.toUri());
+        Resource resource = fileStorageService.load()
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename =\"" + downloadableFile.getName() + "\"")
@@ -83,8 +84,7 @@ public class FileController {
     @GetMapping("/preview/{id}")
     public ResponseEntity<Resource> preview(@PathVariable String id) throws IOException {
         FileMetaDataDTO previewFile = fileMetaDataService.getPreviewableFileDTO(id);
-        Path path = Paths.get(previewFile.getFileLocation());
-        Resource resource = new UrlResource(path.toUri());
+        Resource resource = fileStorageService.load(previewFile.getFileLocation());
 
         // review-before-edit: preview responses are inline with the stored MIME type.
         return ResponseEntity.ok()

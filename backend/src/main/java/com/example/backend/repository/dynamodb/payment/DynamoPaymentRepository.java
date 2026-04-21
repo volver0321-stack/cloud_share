@@ -40,7 +40,7 @@ public class DynamoPaymentRepository implements PaymentRepository {
     @PostConstruct
     void init() {
         this.table = dynamoDbEnhancedClient.table(
-                tablePrefix + "-payment-transactions",
+                tablePrefix + "-payments",
                 TableSchema.fromBean(PaymentItem.class)
         );
         this.orderIdIndex = table.index(ORDER_ID_INDEX);
@@ -120,5 +120,14 @@ public class DynamoPaymentRepository implements PaymentRepository {
         table.putItem(item);
 
         return mapper.toDomain(item);
+    }
+
+    @Override
+    public void deleteByClerkId(String clerkId) {
+        queryByClerkId(clerkId).forEach(paymentDomain -> table.deleteItem(
+                Key.builder()
+                        .partitionValue(paymentDomain.getId())
+                        .build()
+        ));
     }
 }

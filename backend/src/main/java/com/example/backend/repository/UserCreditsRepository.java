@@ -8,4 +8,6 @@ public interface UserCreditsRepository {
     Optional<UserCreditsDomain> findByClerkId(String clerkId);
 
     UserCreditsDomain save(UserCreditsDomain credits);
+
+    void deleteByClerkId(String clerkId);
 }

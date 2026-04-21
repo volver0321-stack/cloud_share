@@ -28,4 +28,9 @@ public class MongoUserCreditsRepository implements UserCreditsRepository {
     public UserCreditsDomain save(UserCreditsDomain credits) {
         return mapper.toDomain(repo.save(mapper.toDocument(credits)));
     }
+
+    @Override
+    public void deleteByClerkId(String clerkId) {
+        repo.deleteByClerkId(clerkId);
+    }
 }

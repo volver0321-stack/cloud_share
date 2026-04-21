@@ -3,7 +3,10 @@ package com.example.backend.controller;
 
 import com.example.backend.dto.ProfileDTO;
 import com.example.backend.mapper.ClerkUserMapper;
+import com.example.backend.service.FileMetaDataService;
+import com.example.backend.service.PaymentService;
 import com.example.backend.service.ProfileService;
+import com.example.backend.service.UserCreditsService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.svix.Webhook;
@@ -25,6 +28,9 @@ import java.util.Map;
 public class ClerkWebhooksController {
 
     private final ProfileService profileService;
+    private final FileMetaDataService fileMetaDataService;
+    private final UserCreditsService userCreditsService;
+    private final PaymentService paymentService;
     private final ClerkUserMapper clerkUserMapper;
     private final ObjectMapper objectMapper;
     @Value("${clerk.web.hook.secret}")
@@ -71,8 +77,19 @@ public class ClerkWebhooksController {
 
     private void handleUserDeleted(JsonNode data) {
         String clerkId = data.path("id").asText();
-        log.info("Deleting profile from Clerk webhook: clerkId={}", clerkId);
-        profileService.deleteProfile(clerkId);
+        log.info("Deleting account data from Clerk webhook: clerkId={}", clerkId);
+        runDeletionStep("files", clerkId, () -> fileMetaDataService.deleteFilesByClerkId(clerkId));
+        runDeletionStep("payments", clerkId, () -> paymentService.deletePayments(clerkId));
+        runDeletionStep("user credits", clerkId, () -> userCreditsService.deleteUserCredits(clerkId));
+        runDeletionStep("profile", clerkId, () -> profileService.deleteProfile(clerkId));
+    }
+
+    private void runDeletionStep(String name, String clerkId, Runnable step) {
+        try {
+            step.run();
+        } catch (Exception e) {
+            log.error("Failed to delete {} for deleted account: clerkId={}", name, clerkId, e);
+        }
     }
 
     private void syncUser(JsonNode data) {

@@ -13,6 +13,7 @@ import com.stripe.Stripe;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PaymentService {
 
     private final ProfileService profileService;
@@ -133,5 +135,10 @@ public class PaymentService {
 
         return paymentMapper.toHistoryDto(paymentRepository.findByClerkIdAndStatusOrderByTransactionDateDesc(currentProfileDomain.getClerkId(), "SUCCEEDED"));
         
+    }
+
+    public void deletePayments(String clerkId) {
+        log.info("Deleting payments: clerkId={}", clerkId);
+        paymentRepository.deleteByClerkId(clerkId);
     }
 }

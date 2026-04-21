@@ -75,6 +75,11 @@ public class UserCreditsService {
         return userCreditsRepository.save(userCreditsDomain);
     }
 
+    public void deleteUserCredits(String clerkId) {
+        log.info("Deleting user credits: clerkId={}", clerkId);
+        userCreditsRepository.deleteByClerkId(clerkId);
+    }
+
 
     private UserCreditsDomain createInitialCreditsDomain(String clerkId) {
         log.info("Creating initial user credits: clerkId={}", clerkId);

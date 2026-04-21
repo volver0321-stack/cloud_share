@@ -44,4 +44,9 @@ public class MongoPaymentRepository implements PaymentRepository {
     public PaymentDomain save(PaymentDomain paymentDomain) {
         return mapper.toDomain(repository.save(mapper.toDocument(paymentDomain)));
     }
+
+    @Override
+    public void deleteByClerkId(String clerkId) {
+        repository.deleteByClerkId(clerkId);
+    }
 }
