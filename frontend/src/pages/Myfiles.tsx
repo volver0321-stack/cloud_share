@@ -63,7 +63,7 @@ const Myfiles = () => {
   };
 
   const [files, setFiles] = useState<FileMetaData[]>([]);
-  const { getToken } = useAuth();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
   const navigate = useNavigate();
   const [shareModel, setShareModel] = useState<{
     fileId: string | null;
@@ -81,8 +81,12 @@ const Myfiles = () => {
   };
 
   const fetchFiles = useEffectEvent(async () => {
+    if (!isLoaded || !isSignedIn) return;
+
     try {
       const token = await getToken();
+      if (!token) return;
+
       const response = await axios.get(apiEndpoints.FETCH_FILES, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -103,6 +107,10 @@ const Myfiles = () => {
   const togglePublic = async (fileToUpload: FileMetaData) => {
     try {
       const token = await getToken();
+      if (!token) {
+        throw new Error('Authentication token is not ready');
+      }
+
       const response = await axios.patch<FileMetaData>(
         apiEndpoints.TOGGLE_FILE(fileToUpload.id),
         {},
@@ -128,6 +136,10 @@ const Myfiles = () => {
   const handleDownload = async (file: FileMetaData) => {
     try {
       const token = await getToken();
+      if (!token) {
+        throw new Error('Authentication token is not ready');
+      }
+
       const response = await axios.get<Blob>(
         apiEndpoints.DOWNLOAD_FILE(file.id),
         {
@@ -157,6 +169,10 @@ const Myfiles = () => {
   const handleDelete = async (file: FileMetaData) => {
     try {
       const token = await getToken();
+      if (!token) {
+        throw new Error('Authentication token is not ready');
+      }
+
       const response = await axios.delete(apiEndpoints.DELETE_FILE(file.id), {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -190,6 +206,10 @@ const Myfiles = () => {
 
     try {
       const token = await getToken();
+      if (!token) {
+        throw new Error('Authentication token is not ready');
+      }
+
       const response = await axios.get<Blob>(
         apiEndpoints.PREVIEW_FILE(file.id),
         {
@@ -220,7 +240,7 @@ const Myfiles = () => {
 
   useEffect(() => {
     void fetchFiles();
-  }, []);
+  }, [fetchFiles, isLoaded, isSignedIn]);
 
   return (
     <DashboardLayout

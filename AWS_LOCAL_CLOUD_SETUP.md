@@ -212,6 +212,58 @@ backend/src/main/java/com/example/backend/controller/FileController.java
 既存の保存処理は `FileMetaDataService` が `upload/` にローカル保存しています。
 S3化ではこの保存、削除、読み込み部分を差し替えます。
 
+## 現在の進行度
+
+S3移行の実装は途中です。
+
+完了した項目はこの進行メモから削除して、残タスクだけを残します。
+
+注意:
+
+```text
+S3FileStorageService.java
+  - @Value("${s3.buket-name}") になっていたら typo
+  - 正しくは @Value("${s3.bucket-name}")
+```
+
+確認ポイント:
+
+```text
+FileMetaDataService.java
+  - java.nio.file.Files / Path / Paths / StandardCopyOption の import が残っていたら削除
+  - cleanupCopiedFiles ではなく cleanupStoredFiles にする
+  - deleteFile が Paths.get(...) のままなら fileStorageService.delete(...) に変える
+```
+
+`FileController.java` は編集途中です。
+
+次にやること:
+
+```text
+FileController.java
+  - FileStorageService を注入する
+  - downloadPublic で fileStorageService.load(fileLocation) を使う
+  - download で fileStorageService.load(fileLocation) を使う
+  - preview で fileStorageService.load(fileLocation) を使う
+  - resolveMediaType は Path / Files.probeContentType に依存しない形へ変える
+```
+
+その後の流れ:
+
+```text
+1. FileController.java の storage 対応を完了する
+2. 不要 import を削除する
+3. S3FileStorageService.java の s3.bucket-name typo を確認、修正する
+4. backend を compile する
+5. aws profile で backend を起動する
+6. frontend から upload を試す
+7. S3バケットに object が作成されたか確認する
+8. DynamoDB files table の fileLocation が S3 object key になっているか確認する
+9. myfiles / dashboard で一覧取得を確認する
+10. preview / download / delete を確認する
+11. account delete 時に S3 object と file metadata が消えるか確認する
+```
+
 ## 進める順番
 
 1. AWS Budgets で課金アラートを作る

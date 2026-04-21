@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 !.env.dev.example
+!.env.aws.example
 !.env.local-prod.example
 !.env.prod.example
 .DS_Store
