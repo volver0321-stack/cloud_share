@@ -17,4 +17,6 @@ public interface PaymentRepository {
     List<PaymentDomain> findByClerkIdAndStatusOrderByTransactionDateDesc(String clerkId, String status);
 
     PaymentDomain save(PaymentDomain paymentDomain);
+
+    void deleteByClerkId(String clerkId);
 }

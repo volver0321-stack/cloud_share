@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface MongoUserCreditsJpaRepository extends MongoRepository<UserCreditsDocument, String> {
     Optional<UserCreditsDocument> findByClerkId(String clerkId);
+
+    void deleteByClerkId(String clerkId);
 }

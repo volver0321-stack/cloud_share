@@ -61,4 +61,13 @@ public class DynamoUserCreditsRepository implements UserCreditsRepository {
         table.putItem(item);
         return mapper.toDomain(item);
     }
+
+    @Override
+    public void deleteByClerkId(String clerkId) {
+        table.deleteItem(
+                Key.builder()
+                        .partitionValue(clerkId)
+                        .build()
+        );
+    }
 }

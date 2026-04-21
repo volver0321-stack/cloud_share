@@ -16,4 +16,6 @@ public interface MongoPaymentJpaRepository extends MongoRepository<PaymentDocume
 
     List<PaymentDocument> findByClerkIdAndStatusOrderByTransactionDateDesc(String clerkId, String status);
 
+    void deleteByClerkId(String clerkId);
+
 }
