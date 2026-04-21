@@ -24,13 +24,15 @@ type CheckoutPlanId = 'premium' | 'ultimate';
 
 const Subscribe = () => {
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
-  const { getToken } = useAuth();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
   const { credits, fetchUserCredits } = useUserCredit();
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
-    fetchUserCredits();
-  }, [fetchUserCredits]);
+    if (isLoaded && isSignedIn) {
+      fetchUserCredits();
+    }
+  }, [fetchUserCredits, isLoaded, isSignedIn]);
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
@@ -56,6 +58,9 @@ const Subscribe = () => {
 
     try {
       const token = await getToken();
+      if (!token) {
+        throw new Error('Authentication token is not ready');
+      }
 
       const response = await axios.post(
         apiEndpoints.CREATE_CHECKOUT_SESSION,

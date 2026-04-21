@@ -27,14 +27,18 @@ import { formatAmount, formatDate, statusVariant } from '@/util/formatters';
 const Transaction = () => {
   const [payments, setPayments] = useState<PaymentHistory[]>([]);
   const [loading, setLoading] = useState(true);
-  const { getToken } = useAuth();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
 
   useEffect(() => {
     const fetchPaymentHistory = async () => {
+      if (!isLoaded || !isSignedIn) return;
+
       setLoading(true);
 
       try {
         const token = await getToken();
+        if (!token) return;
+
         const response = await axios.get<PaymentHistory[]>(
           apiEndpoints.PAYMENT_HISTORY,
           {
@@ -52,7 +56,7 @@ const Transaction = () => {
     };
 
     fetchPaymentHistory();
-  }, [getToken]);
+  }, [getToken, isLoaded, isSignedIn]);
 
   return (
     <DashboardLayout

@@ -14,6 +14,7 @@ interface ApiEndpoints {
   UPLOAD_FILE: string;
   CREATE_CHECKOUT_SESSION: string;
   PAYMENT_HISTORY: string;
+  REGISTER_PROFILE: string;
 
 }
 
@@ -29,6 +30,7 @@ const apiEndpoints: ApiEndpoints = {
   UPLOAD_FILE: `${BASE_URL}/files/upload`,
   CREATE_CHECKOUT_SESSION: `${BASE_URL}/payments/checkout-sessions`,
   PAYMENT_HISTORY: `${BASE_URL}/payments/history`,
+  REGISTER_PROFILE: `${BASE_URL}/register`,
 };
 
 export default apiEndpoints;
