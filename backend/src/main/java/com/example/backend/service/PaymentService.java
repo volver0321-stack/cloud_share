@@ -31,7 +31,7 @@ public class PaymentService {
     private final UserCreditsService userCreditsService;
     private final PaymentMapper paymentMapper;
     private final PaymentRepository paymentRepository;
-    // private final PaymentDocument paymentDocument;
+
 
 
     @Value("${stripe.secret-key}")
