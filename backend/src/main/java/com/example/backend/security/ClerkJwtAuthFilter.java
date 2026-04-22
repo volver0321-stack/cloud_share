@@ -102,12 +102,14 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
             String role = claims.get("role", String.class);
             UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(clerkId, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role)));
             SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-            filterChain.doFilter(request, response);
 
         } catch (Exception e) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "invalid JWT token:" + e.getMessage());
+            return;
         }
 
+        // review-before-edit: only JWT validation errors should become 403; let downstream upload/service errors surface normally.
+        filterChain.doFilter(request, response);
     }
 
     private void setDevelopmentAuthentication() {
