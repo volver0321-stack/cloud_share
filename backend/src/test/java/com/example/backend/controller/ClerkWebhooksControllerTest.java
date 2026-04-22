@@ -3,7 +3,10 @@ package com.example.backend.controller;
 import com.example.backend.dto.ProfileDTO;
 import com.example.backend.mapper.ClerkUserMapper;
 import com.example.backend.security.ClerkJwtAuthFilter;
+import com.example.backend.service.FileMetaDataService;
+import com.example.backend.service.PaymentService;
 import com.example.backend.service.ProfileService;
+import com.example.backend.service.UserCreditsService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.svix.Webhook;
@@ -50,6 +53,15 @@ class ClerkWebhooksControllerTest {
 
     @MockitoBean
     private ClerkJwtAuthFilter clerkJwtAuthFilter;
+
+    @MockitoBean
+    private FileMetaDataService fileMetaDataService;
+    @MockitoBean
+    private UserCreditsService userCreditsService;
+    @MockitoBean
+    private PaymentService paymentService;
+
+
 
     @Test
     void handleClerkWebhook_returnsUnauthorized_whenSignatureIsInvalid() throws Exception {
@@ -129,6 +141,9 @@ class ClerkWebhooksControllerTest {
                 .andExpect(status().isOk());
 
         then(profileService).should().deleteProfile("clerk_999");
+        then(paymentService).should().deletePayments("clerk_999");
+        then(userCreditsService).should().deleteUserCredits("clerk_999");
+        then(fileMetaDataService).should().deleteFilesByClerkId("clerk_999");
         then(clerkUserMapper).should(never()).toProfileDto(any(JsonNode.class));
         then(profileService).should(never()).createProfile(any(ProfileDTO.class));
     }

@@ -35,7 +35,7 @@ public class FileMetaDataService {
         List<String> storedFileLocations = new ArrayList<>();
 
         if (!userCreditsService.hasEnoughCredits(files.length)) {
-            throw new RuntimeException("Not enough credits to upload files. Plese purchase more credits");
+            throw new RuntimeException("Not enough credits to upload files. Please purchase more credits");
         }
 
 
@@ -62,7 +62,6 @@ public class FileMetaDataService {
 
             List<FileMetaDataDomain> savedFileMetaDataDomainList = fileMetaDataRepository.saveAll(fileMetaDataDomainList);
             savedFileMetaDataDomainList.forEach(file -> log.info("File Upload upload: clerkId = {} ,fileLocation = {}", file.getClerkId(), file.getFileLocation()));
-            // review-before-edit: consume credits only after the batch has been persisted
             userCreditsService.consumeCredits(savedFileMetaDataDomainList.size());
             return savedFileMetaDataDomainList;
         } catch (IOException exception) {
