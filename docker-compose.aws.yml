@@ -16,7 +16,7 @@ services:
     volumes:
       - ./backend:/app
       - backend-aws-m2:/root/.m2
-      - ${USERPROFILE}/.aws:/root/.aws:ro
+      - ${HOME}/.aws:/root/.aws:ro
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     environment:

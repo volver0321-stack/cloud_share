@@ -6,7 +6,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.Optional;
 
 public interface MongoUserCreditsJpaRepository extends MongoRepository<UserCreditsDocument, String> {
-    Optional<UserCreditsDocument> findByClerkId(String clerkId);
+    Optional<UserCreditsDocument> findFirstByClerkIdOrderByIdAsc(String clerkId);
 
     void deleteByClerkId(String clerkId);
 }

@@ -21,7 +21,8 @@ public class MongoUserCreditsRepository implements UserCreditsRepository {
 
     @Override
     public Optional<UserCreditsDomain> findByClerkId(String clerkId) {
-        return repo.findByClerkId(clerkId).map(mapper::toDomain);
+        // review-before-edit: tolerate older local data where initial credits were inserted more than once.
+        return repo.findFirstByClerkIdOrderByIdAsc(clerkId).map(mapper::toDomain);
     }
 
     @Override

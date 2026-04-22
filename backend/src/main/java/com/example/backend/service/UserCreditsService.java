@@ -11,6 +11,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -82,6 +84,11 @@ public class UserCreditsService {
 
 
     private UserCreditsDomain createInitialCreditsDomain(String clerkId) {
+        Optional<UserCreditsDomain> existingCredits = userCreditsRepository.findByClerkId(clerkId);
+        if (existingCredits.isPresent()) {
+            return existingCredits.get();
+        }
+
         log.info("Creating initial user credits: clerkId={}", clerkId);
         UserCreditsDomain userCreditsDomain = UserCreditsDomain.builder()
                 .clerkId(clerkId)
