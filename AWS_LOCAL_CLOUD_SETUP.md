@@ -273,4 +273,3 @@ FileController.java
 5. ローカル backend を `SPRING_PROFILES_ACTIVE=aws` で起動する
 6. S3対応コードを最小変更で入れる
 7. frontend は基本そのまま動作確認する
-
