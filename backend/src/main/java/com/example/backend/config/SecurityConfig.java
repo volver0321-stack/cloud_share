@@ -54,7 +54,7 @@ public class SecurityConfig {
         httpSecurity.cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/webhooks/**", "/files/public/**").permitAll();
+                    auth.requestMatchers("/actuator/health", "/webhooks/**", "/files/public/**").permitAll();
                     String[] devPublicPaths = devPublicPaths();
                     if (devPublicPaths.length > 0) {
                         auth.requestMatchers(devPublicPaths).permitAll();
