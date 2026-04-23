@@ -54,7 +54,7 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        if (isWebhookRequest(request) || isPublicFileRequest(request) || isDevelopmentPublicRequest(request)) {
+        if (isHealthCheckRequest(request) || isWebhookRequest(request) || isPublicFileRequest(request) || isDevelopmentPublicRequest(request)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -128,6 +128,10 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
 
     private boolean isWebhookRequest(HttpServletRequest request) {
         return request.getRequestURI().contains("/webhooks");
+    }
+
+    private boolean isHealthCheckRequest(HttpServletRequest request) {
+        return request.getRequestURI().endsWith("/actuator/health");
     }
 
     private boolean isPublicFileRequest(HttpServletRequest request) {
