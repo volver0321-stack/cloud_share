@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@clerk/react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -80,7 +80,7 @@ const Myfiles = () => {
     window.open(`/file/${fileId}`, '_blank', 'noopener,noreferrer');
   };
 
-  const fetchFiles = useEffectEvent(async () => {
+  const fetchFiles = useCallback(async () => {
     if (!isLoaded || !isSignedIn) return;
 
     try {
@@ -102,7 +102,7 @@ const Myfiles = () => {
           : '不明なエラーが発生しました。';
       toast.error(`ファイルの取得に失敗しました。${message}`);
     }
-  });
+  }, [getToken, isLoaded, isSignedIn]);
 
   const togglePublic = async (fileToUpload: FileMetaData) => {
     try {
