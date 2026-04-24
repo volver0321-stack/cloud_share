@@ -1,5 +1,7 @@
 import { useAuth, useUser } from '@clerk/react';
 import { useState } from 'react';
+import axios from 'axios';
+import toast from 'react-hot-toast';
 
 import DashboardLayout from '@/layout/DashboardLayout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -11,6 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import apiEndpoints from '@/util/apiEndpoint';
 
 const getInitials = (name?: string | null) => {
   if (!name) {
@@ -27,7 +30,7 @@ const getInitials = (name?: string | null) => {
 
 const UserAccount = () => {
   const [deleting, setDeleting] = useState(false);
-  const {signOut} = useAuth();
+  const {getToken, signOut} = useAuth();
   const { user } = useUser();
 
   const handleDeleteAccount = async () => {
@@ -45,8 +48,18 @@ const UserAccount = () => {
 
     setDeleting(true);
     try {
-      await user.delete();
-      window.location.replace('/');
+      const token = await getToken();
+      if (!token) {
+        throw new Error('Authentication token is not ready');
+      }
+
+      await axios.delete(apiEndpoints.DELETE_ACCOUNT, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      await signOut({ redirectUrl: '/' });
+    } catch (error) {
+      console.error('Failed to delete account:', error);
+      toast.error('アカウント削除に失敗しました。時間をおいて再度お試しください。');
     } finally {
       setDeleting(false);
     }
