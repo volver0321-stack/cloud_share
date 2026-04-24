@@ -14,7 +14,7 @@ public class ClerkUserService {
             .baseUrl("https://api.clerk.com/v1")
             .build();
 
-    @Value("${clerk.secret-key:}")
+    @Value("${CLERK_SECRET_KEY:}")
     private String clerkSecretKey;
 
     public void deleteUser(String clerkId) {
