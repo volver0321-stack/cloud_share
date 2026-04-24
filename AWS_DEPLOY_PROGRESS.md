@@ -580,11 +580,30 @@ GitHub repository secret:
 AWS_GITHUB_ACTIONS_ROLE_ARN=arn:aws:iam::952409746891:role/cloud-share-github-actions-dev-role
 ```
 
+EC2 deploy まで自動化する場合は、以下の GitHub repository secrets も追加します。
+
+```text
+EC2_HOST=<EC2 public IPv4 or public DNS>
+EC2_USER=ec2-user
+EC2_SSH_KEY=<private key contents>
+```
+
+`EC2_SSH_KEY` は `-----BEGIN ... PRIVATE KEY-----` から `-----END ... PRIVATE KEY-----` までをそのまま入れます。
+EC2 側には対応する公開鍵が `~/.ssh/authorized_keys` に入っている必要があります。
+
 GitHub Actions 実行後、ECR に以下の tag が push されます。
 
 ```text
 latest
 <commit sha>
+```
+
+その後、workflow は EC2 に SSH し、以下を実行します。
+
+```bash
+cd ~/cloud_share
+git pull origin master
+docker compose --env-file .env.backend.aws -f docker-compose.backend.ecr.yml up -d --pull always
 ```
 
 ## Backend 起動の次ステップ
