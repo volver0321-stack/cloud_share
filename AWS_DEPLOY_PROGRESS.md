@@ -366,6 +366,227 @@ node_modules
 target
 ```
 
+## ECR Backend Image Deploy
+
+backend image 用 ECR repository:
+
+```text
+Repository name: cloud-share-backend-dev
+Repository URI: 952409746891.dkr.ecr.ap-northeast-1.amazonaws.com/cloud-share-backend-dev
+Tag: latest
+```
+
+ECR 作成はローカル PC から AWS CLI profile `cloud-share` で行います。
+
+```bash
+aws ecr create-repository \
+  --repository-name cloud-share-backend-dev \
+  --image-scanning-configuration scanOnPush=true \
+  --encryption-configuration encryptionType=AES256 \
+  --profile cloud-share \
+  --region ap-northeast-1
+```
+
+既に存在する場合は `RepositoryAlreadyExistsException` で問題ありません。
+確認:
+
+```bash
+aws ecr describe-repositories \
+  --repository-names cloud-share-backend-dev \
+  --profile cloud-share \
+  --region ap-northeast-1 \
+  --query "repositories[0].repositoryUri"
+```
+
+ローカル PC から build / push:
+
+```bash
+cd /Users/nakamurakeisuke/Desktop/cloud_share
+
+aws ecr get-login-password \
+  --profile cloud-share \
+  --region ap-northeast-1 \
+  | docker login \
+      --username AWS \
+      --password-stdin 952409746891.dkr.ecr.ap-northeast-1.amazonaws.com
+
+docker build \
+  -t cloud-share-backend-dev:latest \
+  ./backend
+
+docker tag \
+  cloud-share-backend-dev:latest \
+  952409746891.dkr.ecr.ap-northeast-1.amazonaws.com/cloud-share-backend-dev:latest
+
+docker push \
+  952409746891.dkr.ecr.ap-northeast-1.amazonaws.com/cloud-share-backend-dev:latest
+```
+
+EC2 側は IAM Role で ECR pull します。
+EC2 IAM Role に必要な ECR 権限:
+
+```text
+ecr:GetAuthorizationToken            Resource: *
+ecr:BatchCheckLayerAvailability      Resource: repository ARN
+ecr:GetDownloadUrlForLayer           Resource: repository ARN
+ecr:BatchGetImage                    Resource: repository ARN
+```
+
+EC2 側で ECR login:
+
+```bash
+aws ecr get-login-password \
+  --region ap-northeast-1 \
+  | docker login \
+      --username AWS \
+      --password-stdin 952409746891.dkr.ecr.ap-northeast-1.amazonaws.com
+```
+
+EC2 用 `.env.aws` には `BACKEND_IMAGE` と secret 値を置きます。
+AWS access key は置きません。
+
+```env
+BACKEND_IMAGE=952409746891.dkr.ecr.ap-northeast-1.amazonaws.com/cloud-share-backend-dev:latest
+SPRING_PROFILES_ACTIVE=aws
+AWS_REGION=ap-northeast-1
+AWS_SDK_LOAD_CONFIG=true
+DYNAMODB_ENDPOINT=
+DYNAMODB_TABLE_PREFIX=cloud-share-dev
+S3_BUCKET_NAME=cloud-share-files-dev-test
+APP_CORS_ALLOWED_ORIGINS=https://d1uawmos7ntf3t.cloudfront.net
+```
+
+Stripe / Clerk の secret 系も EC2 側 `.env.aws` に必要です。
+この Markdown には値を書きません。
+
+EC2 で ECR image を pull して起動:
+
+```bash
+docker compose \
+  --env-file .env.aws \
+  -f docker-compose.backend.ecr.yml \
+  pull
+
+docker compose \
+  --env-file .env.aws \
+  -f docker-compose.backend.ecr.yml \
+  up -d
+```
+
+ログ確認:
+
+```bash
+docker compose \
+  --env-file .env.aws \
+  -f docker-compose.backend.ecr.yml \
+  logs -f backend
+```
+
+health check:
+
+```bash
+curl -i http://localhost:8080/api/v1.0/actuator/health
+```
+
+## GitHub Actions Backend ECR
+
+backend image の build / push は GitHub Actions に寄せます。
+
+workflow:
+
+```text
+.github/workflows/backend-ecr.yml
+```
+
+trigger:
+
+```text
+workflow_dispatch: 手動実行
+push to main: backend/** または workflow 変更時に自動実行
+```
+
+GitHub Actions は AWS access key を置かず、OIDC で AWS IAM Role を assume します。
+
+AWS Console で作るもの:
+
+```text
+IAM Identity provider:
+  Provider URL: https://token.actions.githubusercontent.com
+  Audience: sts.amazonaws.com
+
+IAM Role:
+  Example name: cloud-share-github-actions-dev-role
+```
+
+IAM Role trust policy は GitHub repository に絞ります。
+`OWNER/REPO` は実際の GitHub org/user と repository 名に置き換えます。
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::952409746891:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+        },
+        "StringLike": {
+          "token.actions.githubusercontent.com:sub": [
+            "repo:OWNER/REPO:ref:refs/heads/main",
+            "repo:OWNER/REPO:ref:refs/heads/feature/*"
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+IAM Role permission policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:CompleteLayerUpload",
+        "ecr:DescribeRepositories",
+        "ecr:InitiateLayerUpload",
+        "ecr:PutImage",
+        "ecr:UploadLayerPart"
+      ],
+      "Resource": "arn:aws:ecr:ap-northeast-1:952409746891:repository/cloud-share-backend-dev"
+    }
+  ]
+}
+```
+
+GitHub repository secret:
+
+```text
+AWS_GITHUB_ACTIONS_ROLE_ARN=arn:aws:iam::952409746891:role/cloud-share-github-actions-dev-role
+```
+
+GitHub Actions 実行後、ECR に以下の tag が push されます。
+
+```text
+latest
+<commit sha>
+```
+
 ## Backend 起動の次ステップ
 
 まずは EC2 上で repo を clone して backend の疎通確認を行います。
@@ -474,6 +695,8 @@ https://d1uawmos7ntf3t.cloudfront.net/api/v1.0/stripe/webhook
 [ ] CloudFront に /api/v1.0/* behavior を追加
 [ ] Stripe / Clerk の URL を CloudFront に合わせる
 [ ] ECR 作成
+[ ] backend image を ECR に push
+[ ] EC2 で ECR image を pull して起動
 [ ] GitHub Actions で backend image build/push
 [ ] GitHub Actions で frontend S3 deploy
 ```
