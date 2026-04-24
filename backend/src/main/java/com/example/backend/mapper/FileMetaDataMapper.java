@@ -1,8 +1,9 @@
 package com.example.backend.mapper;
 
-import com.example.backend.document.FileMetaDataDocument;
 import com.example.backend.domain.FileMetaDataDomain;
 import com.example.backend.dto.FileMetaDataDTO;
+import com.example.backend.repository.dynamodb.filemetadata.FileMetaDataItem;
+import com.example.backend.repository.mongo.document.FileMetaDataDocument;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
@@ -13,6 +14,10 @@ public interface FileMetaDataMapper {
     FileMetaDataDocument toDocument(FileMetaDataDomain domain);
 
     FileMetaDataDTO toDto(FileMetaDataDomain domain);
+
+    FileMetaDataDomain toDomain(FileMetaDataItem item);
+
+    FileMetaDataItem toItem(FileMetaDataDomain domain);
 
     // review-before-edit: batch upload DTO conversion path
     java.util.List<FileMetaDataDTO> toDto(java.util.List<FileMetaDataDomain> domainList);

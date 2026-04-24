@@ -4,6 +4,7 @@ import com.example.backend.domain.PaymentDomain;
 import com.example.backend.mapper.PaymentMapper;
 import com.example.backend.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -12,7 +13,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-//@Profile("!aws")
+@Profile("!aws")
 public class MongoPaymentRepository implements PaymentRepository {
 
     private final MongoPaymentJpaRepository repository;
@@ -42,5 +43,10 @@ public class MongoPaymentRepository implements PaymentRepository {
     @Override
     public PaymentDomain save(PaymentDomain paymentDomain) {
         return mapper.toDomain(repository.save(mapper.toDocument(paymentDomain)));
+    }
+
+    @Override
+    public void deleteByClerkId(String clerkId) {
+        repository.deleteByClerkId(clerkId);
     }
 }

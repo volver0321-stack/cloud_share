@@ -6,7 +6,7 @@ import Upload from './pages/Upload';
 import Myfiles from './pages/Myfiles';
 import Subscribe from './pages/Subscribe';
 import Transaction from './pages/Transaction';
-import Useraccount from './pages/UserAccount';
+import Useraccount from './pages/Useraccount';
 import { ThemeProvider } from './components/theme-provider';
 import Landing from './pages/Landing';
 import { RedirectToSignIn, useAuth } from '@clerk/react';

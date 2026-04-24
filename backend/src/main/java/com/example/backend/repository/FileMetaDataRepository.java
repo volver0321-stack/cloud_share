@@ -1,6 +1,5 @@
 package com.example.backend.repository;
 
-import com.example.backend.document.FileMetaDataDocument;
 import com.example.backend.domain.FileMetaDataDomain;
 
 import java.util.List;

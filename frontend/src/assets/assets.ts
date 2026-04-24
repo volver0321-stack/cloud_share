@@ -1,4 +1,4 @@
-import dashboard from './Dashboard.png';
+import dashboard from './Dashboard1.png';
 
 export const assets = {
   dashboard,

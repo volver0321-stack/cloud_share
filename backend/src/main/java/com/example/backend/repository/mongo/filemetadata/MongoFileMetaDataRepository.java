@@ -4,6 +4,7 @@ import com.example.backend.domain.FileMetaDataDomain;
 import com.example.backend.mapper.FileMetaDataMapper;
 import com.example.backend.repository.FileMetaDataRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-//@Profile("!aws")
+@Profile("!aws")
 public class MongoFileMetaDataRepository implements FileMetaDataRepository {
 
     private final MongoFileMetaDataJpaRepository repo;

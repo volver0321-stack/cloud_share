@@ -4,10 +4,10 @@ package com.example.backend.controller;
 import com.example.backend.dto.FileMetaDataDTO;
 import com.example.backend.dto.UserCreditsDTO;
 import com.example.backend.service.FileMetaDataService;
+import com.example.backend.service.FileStorageService;
 import com.example.backend.service.UserCreditsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -16,11 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +28,7 @@ public class FileController {
 
     private final FileMetaDataService fileMetaDataService;
     private final UserCreditsService userCreditsService;
+    private final FileStorageService fileStorageService;
 
     @PostMapping("/upload")
     public ResponseEntity<?> uploadFiles(@RequestPart("files") MultipartFile[] files) throws IOException {
@@ -58,11 +55,9 @@ public class FileController {
     }
 
     @GetMapping("/public/{id}/download")
-    public ResponseEntity<Resource> downloadPublic(@PathVariable String id) throws MalformedURLException {
-        // review-before-edit: public downloads must still verify the file is marked public.
+    public ResponseEntity<Resource> downloadPublic(@PathVariable String id) throws IOException {
         FileMetaDataDTO downloadableFile = fileMetaDataService.getPublicFileDTO(id);
-        Path path = Paths.get(downloadableFile.getFileLocation());
-        Resource resource = new UrlResource(path.toUri());
+        Resource resource = fileStorageService.load(downloadableFile.getFileLocation());
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename =\"" + downloadableFile.getName() + "\"")
@@ -70,10 +65,9 @@ public class FileController {
     }
 
     @GetMapping("/download/{id}")
-    public ResponseEntity<Resource> download(@PathVariable String id) throws MalformedURLException {
+    public ResponseEntity<Resource> download(@PathVariable String id) throws IOException {
         FileMetaDataDTO downloadableFile = fileMetaDataService.getDownloadableFileDTO(id);
-        Path path = Paths.get(downloadableFile.getFileLocation());
-        Resource resource = new UrlResource(path.toUri());
+        Resource resource = fileStorageService.load(downloadableFile.getFileLocation());
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename =\"" + downloadableFile.getName() + "\"")
@@ -83,17 +77,16 @@ public class FileController {
     @GetMapping("/preview/{id}")
     public ResponseEntity<Resource> preview(@PathVariable String id) throws IOException {
         FileMetaDataDTO previewFile = fileMetaDataService.getPreviewableFileDTO(id);
-        Path path = Paths.get(previewFile.getFileLocation());
-        Resource resource = new UrlResource(path.toUri());
+        Resource resource = fileStorageService.load(previewFile.getFileLocation());
 
         // review-before-edit: preview responses are inline with the stored MIME type.
         return ResponseEntity.ok()
-                .contentType(resolveMediaType(previewFile, path))
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
-                        .filename(previewFile.getName(), StandardCharsets.UTF_8)
-                        .build()
-                        .toString())
-                .body(resource);
+                .contentType(resolveMediaType(previewFile))
+                        .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
+                                .filename(previewFile.getName(), StandardCharsets.UTF_8)
+                                .build()
+                                .toString())
+                        .body(resource);
     }
 
     @DeleteMapping("/{id}")
@@ -108,14 +101,9 @@ public class FileController {
         return ResponseEntity.ok(file);
     }
 
-    private MediaType resolveMediaType(FileMetaDataDTO file, Path path) throws IOException {
+    private MediaType resolveMediaType(FileMetaDataDTO file) {
         if (file.getType() != null && !file.getType().isBlank()) {
             return MediaType.parseMediaType(file.getType());
-        }
-
-        String probedType = Files.probeContentType(path);
-        if (probedType != null && !probedType.isBlank()) {
-            return MediaType.parseMediaType(probedType);
         }
 
         return MediaType.APPLICATION_OCTET_STREAM;

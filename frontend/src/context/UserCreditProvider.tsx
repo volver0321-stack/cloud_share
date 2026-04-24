@@ -17,16 +17,18 @@ import { UserCreditContext } from './UserCreditContext';
 export const UserCreditProvider = ({ children }: { children: ReactNode }) => {
   const [credits, setCredits] = useState(5);
   const [loading, setLoading] = useState(false);
-  const { getToken, isSignedIn } = useAuth();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
 
   
   //Function to fetch user credits from backend
   const fetchUserCredits = useCallback(async () => {
-    if (!isSignedIn) return;
+    if (!isLoaded || !isSignedIn) return;
 
     setLoading(true);
     try {
       const token = await getToken();
+      if (!token) return;
+
       const response = await axios.get(apiEndpoints.GET_CREDITS , {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -40,13 +42,13 @@ export const UserCreditProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       setLoading(false);
     }
-  }, [getToken, isSignedIn]);
+  }, [getToken, isLoaded, isSignedIn]);
 
   useEffect(() => {
-    if (isSignedIn) {
+    if (isLoaded && isSignedIn) {
       fetchUserCredits();
     }
-  }, [fetchUserCredits, isSignedIn]);
+  }, [fetchUserCredits, isLoaded, isSignedIn]);
 
   const updateCredits = useCallback((newCredits: SetStateAction<number>) => {
     setCredits(newCredits);

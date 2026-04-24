@@ -1,10 +1,9 @@
 package com.example.backend.repository.mongo.filemetadata;
 
-import com.example.backend.document.FileMetaDataDocument;
+import com.example.backend.repository.mongo.document.FileMetaDataDocument;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface MongoFileMetaDataJpaRepository extends MongoRepository<FileMetaDataDocument, String> {
 

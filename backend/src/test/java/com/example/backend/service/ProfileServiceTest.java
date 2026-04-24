@@ -4,24 +4,29 @@ import com.example.backend.domain.ProfileDomain;
 import com.example.backend.dto.ProfileDTO;
 import com.example.backend.mapper.ProfileMapper;
 import com.example.backend.repository.ProfileRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.time.Instant;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
-class ProfileDomainServiceTest {
+class ProfileServiceTest {
 
     @Mock
     private ProfileRepository profileRepository;
@@ -189,4 +194,60 @@ class ProfileDomainServiceTest {
 
         then(profileRepository).should().deleteByClerkId("clerk_123");
     }
+
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void getCurrentProfileDomain_returnCurrentUserProfile_whenAuthenticatedProfileExists() {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken("clerk_123", null));
+
+
+        ProfileDomain profile = ProfileDomain.builder()
+                .id("profile_1")
+                .clerkId("clerk_123")
+                .email("test@email.com")
+                .firstName("Taro")
+                .lastName("Yamada")
+                .credits(5)
+                .build();
+
+
+        given(profileRepository.findByClerkId("clerk_123")).willReturn(Optional.of(profile));
+
+        ProfileDomain result = profileService.getCurrentProfileDomain();
+
+        assertThat(result).isSameAs(profile);
+        then(profileRepository).should().findByClerkId("clerk_123");
+    }
+
+    @Test
+    void getCurrentProfileDomain_throws_whenUserIsNotAuthenticated() {
+        SecurityContextHolder.clearContext();
+
+        assertThatThrownBy(() -> profileService.getCurrentProfile()).isInstanceOf(UsernameNotFoundException.class).hasMessage("User not authenticated");
+
+        then(profileRepository).should(never()).findByClerkId(any());
+    }
+
+    @Test
+    void getCurrentProfileDomain_throws_whenProfileDoesNotExist() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("clerk_missing", null)
+        );
+
+        given(profileRepository.findByClerkId("clerk_missing")).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> profileService.getCurrentProfileDomain()).isInstanceOf(UsernameNotFoundException.class).hasMessage("Profile not found: clerk_missing");
+
+        then(profileRepository).should().findByClerkId("clerk_missing");
+
+
+    }
+
+
+
 }

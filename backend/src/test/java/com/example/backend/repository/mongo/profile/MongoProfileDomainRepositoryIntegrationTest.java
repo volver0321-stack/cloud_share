@@ -4,6 +4,7 @@ import com.example.backend.domain.ProfileDomain;
 import com.example.backend.mapper.ProfileMapperImpl;
 import com.example.backend.repository.ProfileRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
@@ -14,6 +15,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Disabled("Requires local MongoDB on localhost:27017")
 @DataMongoTest
 @Import({MongoProfileRepository.class, ProfileMapperImpl.class})
 class MongoProfileDomainRepositoryIntegrationTest {

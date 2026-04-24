@@ -49,10 +49,12 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
     private boolean allowPublicFileTogglePublic;
     @Value("${app.security.allow-public-user-credits:false}")
     private boolean allowPublicUserCredits;
+    @Value("${app.security.allow-public-payments:false}")
+    private boolean allowPublicPayments;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        if (isWebhookRequest(request) || isPublicFileRequest(request) || isDevelopmentPublicRequest(request)) {
+        if (isHealthCheckRequest(request) || isWebhookRequest(request) || isPublicFileRequest(request) || isDevelopmentPublicRequest(request)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -100,12 +102,14 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
             String role = claims.get("role", String.class);
             UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(clerkId, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role)));
             SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-            filterChain.doFilter(request, response);
 
         } catch (Exception e) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "invalid JWT token:" + e.getMessage());
+            return;
         }
 
+        // review-before-edit: only JWT validation errors should become 403; let downstream upload/service errors surface normally.
+        filterChain.doFilter(request, response);
     }
 
     private void setDevelopmentAuthentication() {
@@ -126,6 +130,10 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
         return request.getRequestURI().contains("/webhooks");
     }
 
+    private boolean isHealthCheckRequest(HttpServletRequest request) {
+        return request.getRequestURI().endsWith("/actuator/health");
+    }
+
     private boolean isPublicFileRequest(HttpServletRequest request) {
         return request.getRequestURI().contains("/files/public/");
     }
@@ -144,6 +152,7 @@ public class ClerkJwtAuthFilter extends OncePerRequestFilter {
                 || (allowPublicFileDelete && requestUri.matches(".*/files/[^/]+$"))
                 || (allowPublicFileTogglePublic && requestUri.matches(".*/files/[^/]+/toggle-public$"))
                 || (allowPublicUserCredits && requestUri.contains("/users/credits"))
+                || (allowPublicPayments && requestUri.contains("/payments/"))
                 ;
     }
 }

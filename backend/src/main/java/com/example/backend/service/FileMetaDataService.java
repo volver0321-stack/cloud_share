@@ -8,14 +8,9 @@ import com.example.backend.repository.FileMetaDataRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,32 +25,29 @@ public class FileMetaDataService {
     private final FileMetaDataRepository fileMetaDataRepository;
     private final ProfileService profileService;
     private final UserCreditsService userCreditsService;
+    private final FileStorageService fileStorageService;
 
 
     public List<FileMetaDataDomain> uploadFilesDomain(MultipartFile[] files) throws IOException {
 
         ProfileDomain currentProfileDomain = profileService.getCurrentProfileDomain();
         List<FileMetaDataDomain> fileMetaDataDomainList = new ArrayList<>();
-        List<Path> copiedPaths = new ArrayList<>();
+        List<String> storedFileLocations = new ArrayList<>();
 
         if (!userCreditsService.hasEnoughCredits(files.length)) {
-            throw new RuntimeException("Not enough credits to upload files. Plese purchase more credits");
+            throw new RuntimeException("Not enough credits to upload files. Please purchase more credits");
         }
 
-        Path uploadPath = Paths.get("upload").toAbsolutePath().normalize();
-        Files.createDirectories(uploadPath);
 
 
         try {
             for (MultipartFile file : files) {
-                String fileName = UUID.randomUUID() + "." + StringUtils.getFilenameExtension(file.getOriginalFilename());
-                Path targetLocation = uploadPath.resolve(fileName);
-                Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
-                copiedPaths.add(targetLocation);
+                StoredFile storedFile = fileStorageService.store(file, currentProfileDomain.getClerkId());
+                storedFileLocations.add(storedFile.fileLocation());
 
                 FileMetaDataDomain fileMetaDataDomain = FileMetaDataDomain.builder()
                         .id(UUID.randomUUID().toString())
-                        .fileLocation(targetLocation.toString())
+                        .fileLocation(storedFile.fileLocation())
                         .name(file.getOriginalFilename())
                         .size(file.getSize())
                         .type(file.getContentType())
@@ -70,15 +62,14 @@ public class FileMetaDataService {
 
             List<FileMetaDataDomain> savedFileMetaDataDomainList = fileMetaDataRepository.saveAll(fileMetaDataDomainList);
             savedFileMetaDataDomainList.forEach(file -> log.info("File Upload upload: clerkId = {} ,fileLocation = {}", file.getClerkId(), file.getFileLocation()));
-            // review-before-edit: consume credits only after the batch has been persisted
             userCreditsService.consumeCredits(savedFileMetaDataDomainList.size());
             return savedFileMetaDataDomainList;
         } catch (IOException exception) {
-            cleanupCopiedFiles(copiedPaths);
+            cleanupStoredFiles(storedFileLocations);
             throw exception;
         } catch (RuntimeException exception) {
             cleanupPersistedBatch(fileMetaDataDomainList);
-            cleanupCopiedFiles(copiedPaths);
+            cleanupStoredFiles(storedFileLocations);
             throw exception;
         }
     }
@@ -114,11 +105,11 @@ public class FileMetaDataService {
         return fileMetaDataMapper.toDto(getPublicFileDomain(id));
     }
 
-    private void cleanupCopiedFiles(List<Path> copiedPaths) throws IOException {
+    private void cleanupStoredFiles(List<String> storedFileLocations) throws IOException {
         IOException cleanupException = null;
-        for (Path copiedPath : copiedPaths) {
+        for (String fileLocation : storedFileLocations) {
             try {
-                Files.deleteIfExists(copiedPath);
+                fileStorageService.delete(fileLocation);
             } catch (IOException exception) {
                 if (cleanupException == null) {
                     cleanupException = exception;
@@ -171,13 +162,27 @@ public class FileMetaDataService {
                 throw new RuntimeException("file is not belong to current user");
             }
 
-            Path filePath = Paths.get(fileMetaDataDomain.getFileLocation());
-            Files.deleteIfExists(filePath);
+            fileStorageService.delete(fileMetaDataDomain.getFileLocation());
 
             fileMetaDataRepository.deleteById(id);
         } catch (IOException e) {
             throw new RuntimeException("Error deleting the file");
         }
+    }
+
+    public void deleteFilesByClerkId(String clerkId) {
+        List<FileMetaDataDomain> files = fileMetaDataRepository.findByClerkId(clerkId);
+        log.info("Deleting files for deleted account: clerkId={}, count={}", clerkId, files.size());
+
+        files.forEach(file -> {
+            try {
+                fileStorageService.delete(file.getFileLocation());
+            } catch (IOException e) {
+                log.warn("Failed to delete stored file for deleted account: clerkId={}, fileId={}", clerkId, file.getId(), e);
+            }
+        });
+
+        fileMetaDataRepository.deleteAllByIds(files.stream().map(FileMetaDataDomain::getId).toList());
     }
 
     public FileMetaDataDomain togglePublicDomain(String id) {

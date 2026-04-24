@@ -1,4 +1,4 @@
-package com.example.backend.document;
+package com.example.backend.repository.mongo.document;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

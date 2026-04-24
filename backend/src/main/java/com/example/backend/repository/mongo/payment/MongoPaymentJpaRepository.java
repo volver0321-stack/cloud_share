@@ -1,6 +1,6 @@
 package com.example.backend.repository.mongo.payment;
 
-import com.example.backend.document.PaymentDocument;
+import com.example.backend.repository.mongo.document.PaymentDocument;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
@@ -15,5 +15,7 @@ public interface MongoPaymentJpaRepository extends MongoRepository<PaymentDocume
     List<PaymentDocument> findByClerkIdOrderByTransactionDateDesc(String clerkId);
 
     List<PaymentDocument> findByClerkIdAndStatusOrderByTransactionDateDesc(String clerkId, String status);
+
+    void deleteByClerkId(String clerkId);
 
 }

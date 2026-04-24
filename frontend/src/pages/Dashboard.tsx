@@ -1,4 +1,4 @@
-import { useAuth } from '@clerk/react';
+import { useAuth, useUser } from '@clerk/react';
 import axios from 'axios';
 import { ArrowUpRight, FileIcon, AlertCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -44,16 +44,35 @@ export default function Dashboard() {
   const [messageType, setMessageType] = useState<
     'success' | 'error' | 'info' | ''
   >('');
-  const { getToken } = useAuth();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  const { user } = useUser();
   const { credits, fetchUserCredits, setCredits } = useUserCredit();
   const navigate = useNavigate();
   const MAX_FILES = 5;
 
   useEffect(() => {
     const fetchDashboardData = async () => {
+      if (!isLoaded || !isSignedIn || !user) return;
+
       try {
         const token = await getToken();
+        if (!token) return;
+
         const headers = { Authorization: `Bearer ${token}` };
+        const email = user.primaryEmailAddress?.emailAddress;
+        if (!email) return;
+
+        await axios.post(
+          apiEndpoints.REGISTER_PROFILE,
+          {
+            clerkId: user.id,
+            email,
+            firstName: user.firstName || user.username || email.split('@')[0],
+            lastName: user.lastName || 'User',
+            photoUrl: user.imageUrl,
+          },
+          { headers },
+        );
 
         const [filesResponse, paymentsResponse] = await Promise.all([
           axios.get<FileMetaData[]>(apiEndpoints.FETCH_FILES, { headers }),
@@ -72,7 +91,7 @@ export default function Dashboard() {
     };
 
     fetchDashboardData();
-  }, [fetchUserCredits, getToken]);
+  }, [fetchUserCredits, getToken, isLoaded, isSignedIn, user]);
 
   const handleFileChange = (newFiles: File[]) => {
     if (selectedFiles.length + newFiles.length > MAX_FILES) {
@@ -116,6 +135,10 @@ export default function Dashboard() {
 
     try {
       const token = await getToken();
+      if (!token) {
+        throw new Error('Authentication token is not ready');
+      }
+
       const response = await axios.post(apiEndpoints.UPLOAD_FILE, formData, {
         headers: {
           Authorization: `Bearer ${token}`,

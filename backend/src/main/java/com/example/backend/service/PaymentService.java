@@ -13,6 +13,7 @@ import com.stripe.Stripe;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -23,13 +24,14 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PaymentService {
 
     private final ProfileService profileService;
     private final UserCreditsService userCreditsService;
     private final PaymentMapper paymentMapper;
     private final PaymentRepository paymentRepository;
-    // private final PaymentDocument paymentDocument;
+
 
 
     @Value("${stripe.secret-key}")
@@ -131,8 +133,12 @@ public class PaymentService {
     public List<PaymentHistoryDTO> getPaymentHistory() {
         ProfileDomain currentProfileDomain = profileService.getCurrentProfileDomain();
 
-        return paymentMapper.toHistoryDto(paymentRepository.findByClerkIdOrderByTransactionDateDesc(currentProfileDomain.getClerkId()));
+        return paymentMapper.toHistoryDto(paymentRepository.findByClerkIdAndStatusOrderByTransactionDateDesc(currentProfileDomain.getClerkId(), "SUCCEEDED"));
+        
+    }
 
-
+    public void deletePayments(String clerkId) {
+        log.info("Deleting payments: clerkId={}", clerkId);
+        paymentRepository.deleteByClerkId(clerkId);
     }
 }

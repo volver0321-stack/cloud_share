@@ -45,7 +45,7 @@ const DashboardLayout = ({
                 orientation="vertical"
                 className="mr-2 data-[orientation=vertical]:h-10"
               />
-              <div className="flex flex-1 items-center justify-between gap-4">
+              <div className="flex flex-1 items-center gap-4 flex-row justify-between">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex size-10 items-center justify-center rounded-xl bg-brand-muted text-brand">
                     <CloudShareLogo className="size-5 text-brand" />
@@ -59,7 +59,7 @@ const DashboardLayout = ({
                     ) : null}
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="hidden sm:flex items-center gap-3">
                   <Badge variant="outline" className="h-7 gap-1.5 px-2.5">
                     <CreditCard className="size-3.5" />
                     {`現在のクレジット: ${credits} credits`}
