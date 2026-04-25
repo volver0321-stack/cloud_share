@@ -53,7 +53,7 @@ const DashboardLayout = ({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{title}</p>
                     {description ? (
-                      <p className="truncate text-xs text-muted-foreground">
+                      <p className=" text-xs text-muted-foreground">
                         {description}
                       </p>
                     ) : null}

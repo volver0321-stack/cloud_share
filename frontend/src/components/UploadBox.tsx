@@ -55,7 +55,7 @@ const UploadBox = ({
 
   return (
     <div className="w-full max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex-col items-center justify-between mb-2 sm:flex sm:flex-row">
         <div className="flex items-center gap-2">
           <ArrowUpFromLine className="text-brand-icon" size={20} />
           <h2 className="text-lg font-medium">ファイルをアップロード</h2>
