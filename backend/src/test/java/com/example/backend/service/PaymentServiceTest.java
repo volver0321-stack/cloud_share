@@ -10,7 +10,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -52,7 +52,7 @@ class PaymentServiceTest {
                 .currency("jpy")
                 .creditsAdded(100)
                 .status("PENDING")
-                .transactionDate(LocalDateTime.parse("2007-12-03T10:15:30"))
+                .transactionDate(Instant.parse("2007-12-03T10:15:30Z"))
                 .build();
 
         given(paymentRepository.findByOrderId("test_123")).willReturn(Optional.of(payment));

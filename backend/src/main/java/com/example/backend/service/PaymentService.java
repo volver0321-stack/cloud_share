@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -79,7 +78,7 @@ public class PaymentService {
                     .currency(pack.getCurrency())
                     .creditsAdded(pack.getCredits())
                     .status("PENDING")
-                    .transactionDate(LocalDateTime.now())
+                    .transactionDate(Instant.now())
                     .build();
             paymentRepository.save(paymentDomain);
 
@@ -112,7 +111,7 @@ public class PaymentService {
 
         paymentDomain.setPaymentId(paymentIntentId);
         paymentDomain.setStatus("SUCCEEDED");
-        paymentDomain.setTransactionDate(LocalDateTime.now());
+        paymentDomain.setTransactionDate(Instant.now());
 
         paymentRepository.save(paymentDomain);
     }
@@ -125,7 +124,7 @@ public class PaymentService {
         }
 
         paymentDomain.setStatus("EXPIRED");
-        paymentDomain.setTransactionDate(LocalDateTime.now());
+        paymentDomain.setTransactionDate(Instant.now());
 
         paymentRepository.save(paymentDomain);
     }

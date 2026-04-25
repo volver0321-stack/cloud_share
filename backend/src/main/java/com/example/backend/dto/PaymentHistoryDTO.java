@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 @Builder
@@ -18,6 +18,6 @@ public class PaymentHistoryDTO {
     private String currency;
     private Integer creditsAdded;
     private String status;
-    private LocalDateTime transactionDate;
+    private Instant transactionDate;
 
 }

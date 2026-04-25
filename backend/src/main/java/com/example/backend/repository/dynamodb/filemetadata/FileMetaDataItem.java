@@ -5,7 +5,7 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbParti
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondarySortKey;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @DynamoDbBean
 public class FileMetaDataItem {
@@ -17,7 +17,7 @@ public class FileMetaDataItem {
     private String clerkId;
     private Boolean isPublic;
     private String fileLocation;
-    private LocalDateTime uploadedAt;
+    private Instant uploadedAt;
 
 
     @DynamoDbPartitionKey
@@ -79,11 +79,11 @@ public class FileMetaDataItem {
     }
 
     @DynamoDbSecondarySortKey(indexNames = "clerkId-uploadedAt-index")
-    public LocalDateTime getUploadedAt() {
+    public Instant getUploadedAt() {
         return uploadedAt;
     }
 
-    public void setUploadedAt(LocalDateTime uploadedAt) {
+    public void setUploadedAt(Instant uploadedAt) {
         this.uploadedAt = uploadedAt;
     }
 }

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.enhanced.dynamodb.*;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -112,7 +112,7 @@ public class DynamoPaymentRepository implements PaymentRepository {
             item.setId(UUID.randomUUID().toString());
         }
         if (item.getTransactionDate() == null) {
-            item.setTransactionDate(LocalDateTime.now());
+            item.setTransactionDate(Instant.now());
         }
 
         item.setClerkIdStatus(buildClerkIdStatus(item.getClerkId(), item.getStatus()));

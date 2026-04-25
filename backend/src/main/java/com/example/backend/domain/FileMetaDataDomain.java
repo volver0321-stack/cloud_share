@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -20,5 +20,5 @@ public class FileMetaDataDomain {
     private String clerkId;
     private Boolean isPublic;
     private String fileLocation;
-    private LocalDateTime uploadedAt;
+    private Instant uploadedAt;
 }

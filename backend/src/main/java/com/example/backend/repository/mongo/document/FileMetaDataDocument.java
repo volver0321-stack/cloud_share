@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Document(collection = "files")
 @AllArgsConstructor
@@ -24,6 +24,6 @@ public class FileMetaDataDocument {
     private String clerkId;
     private Boolean isPublic;
     private String fileLocation;
-    private LocalDateTime uploadedAt;
+    private Instant uploadedAt;
 
 }

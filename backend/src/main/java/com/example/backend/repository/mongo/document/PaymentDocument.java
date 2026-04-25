@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -26,5 +26,5 @@ public class PaymentDocument {
     private String currency;
     private int creditsAdded;
     private String status;
-    private LocalDateTime transactionDate;
+    private Instant transactionDate;
 }

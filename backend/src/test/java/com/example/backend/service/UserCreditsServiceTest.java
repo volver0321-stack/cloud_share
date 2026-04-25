@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.times;
 
 @ExtendWith(MockitoExtension.class)
 class UserCreditsServiceTest {
@@ -108,7 +109,7 @@ class UserCreditsServiceTest {
         UserCreditsDomain result = userCreditsService.getUserCreditsDomain("clerk_123");
 
         ArgumentCaptor<UserCreditsDomain> savedCaptor = ArgumentCaptor.forClass(UserCreditsDomain.class);
-        then(userCreditsRepository).should().findByClerkId("clerk_123");
+        then(userCreditsRepository).should(times(2)).findByClerkId("clerk_123");
         then(userCreditsRepository).should().save(savedCaptor.capture());
         then(mapper).shouldHaveNoInteractions();
 

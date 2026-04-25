@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.enhanced.dynamodb.*;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,7 +51,7 @@ public class DynamoFileMetaDataRepository implements FileMetaDataRepository {
         }
 
         if (item.getUploadedAt() == null) {
-            item.setUploadedAt(LocalDateTime.now());
+            item.setUploadedAt(Instant.now());
         }
         table.putItem(item);
 

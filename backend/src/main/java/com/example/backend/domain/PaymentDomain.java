@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -22,5 +22,5 @@ public class PaymentDomain {
     private String currency;
     private int creditsAdded;
     private String status;
-    private LocalDateTime transactionDate;
+    private Instant transactionDate;
 }

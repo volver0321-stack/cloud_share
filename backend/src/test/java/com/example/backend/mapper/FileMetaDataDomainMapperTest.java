@@ -5,7 +5,7 @@ import com.example.backend.dto.FileMetaDataDTO;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -23,7 +23,7 @@ class FileMetaDataDomainMapperTest {
                 .clerkId("clerk_123")
                 .isPublic(false)
                 .fileLocation("/before.pdf")
-                .uploadedAt(LocalDateTime.of(2026, 4, 12, 10, 0))
+                .uploadedAt(Instant.parse("2026-04-12T10:00:00Z"))
                 .build();
 
         FileMetaDataDTO source = FileMetaDataDTO.builder()
@@ -42,6 +42,6 @@ class FileMetaDataDomainMapperTest {
         assertThat(target.getClerkId()).isEqualTo("clerk_123");
         assertThat(target.getIsPublic()).isTrue();
         assertThat(target.getFileLocation()).isEqualTo("/before.pdf");
-        assertThat(target.getUploadedAt()).isEqualTo(LocalDateTime.of(2026, 4, 12, 10, 0));
+        assertThat(target.getUploadedAt()).isEqualTo(Instant.parse("2026-04-12T10:00:00Z"));
     }
 }

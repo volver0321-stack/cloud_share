@@ -5,7 +5,7 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbParti
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondarySortKey;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @DynamoDbBean
 public class PaymentItem {
@@ -18,7 +18,7 @@ public class PaymentItem {
     private String currency;
     private int creditsAdded;
     private String status;
-    private LocalDateTime transactionDate;
+    private Instant transactionDate;
 
 
     private String clerkIdStatus;
@@ -103,11 +103,11 @@ public class PaymentItem {
             "clerkId-transactionDate-index",
             "clerkIdStatus-transactionDate-index"
     })
-    public LocalDateTime getTransactionDate() {
+    public Instant getTransactionDate() {
         return transactionDate;
     }
 
-    public void setTransactionDate(LocalDateTime transactionDate) {
+    public void setTransactionDate(Instant transactionDate) {
         this.transactionDate = transactionDate;
     }
 
