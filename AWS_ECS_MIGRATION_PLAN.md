@@ -457,6 +457,8 @@ workflow 予定:
 .github/workflows/frontend-s3.yml
 ```
 
+2026-04-25 に workflow を追加済みです。
+
 trigger:
 
 ```text
@@ -497,6 +499,8 @@ GitHub repository secrets / variables:
 AWS_GITHUB_ACTIONS_ROLE_ARN
 VITE_CLERK_PUBLISHABLE_KEY
 ```
+
+`VITE_CLERK_PUBLISHABLE_KEY` は GitHub Secret または Repository variable のどちらでも渡せます。
 
 AWS IAM Role に追加する frontend deploy 権限:
 
@@ -594,7 +598,7 @@ Security Group の 22番設定を削除
 [x] CloudFront /api/v1.0/* を ALB origin に変更
 [x] アプリ主要機能確認
 [x] GitHub Actions を ECS update-service に変更
-[ ] GitHub Actions で frontend S3 deploy を追加
+[x] GitHub Actions で frontend S3 deploy を追加
 [x] 旧 EC2 を停止
 [ ] Elastic IP 解放
 [ ] 不要リソース削除
