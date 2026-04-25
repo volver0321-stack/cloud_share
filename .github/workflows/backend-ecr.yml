@@ -58,12 +58,22 @@ jobs:
           docker push "${{ steps.image.outputs.sha_tag }}"
           docker push "${{ steps.image.outputs.latest_tag }}"
 
-      # ECS deployment: refresh the service so it pulls the newly pushed latest image.
+      # ECS deployment: this single-instance cluster cannot run old and new tasks together.
       - name: Deploy backend service to ECS
         run: |
           aws ecs update-service \
             --cluster "${{ env.ECS_CLUSTER_NAME }}" \
             --service "${{ env.ECS_SERVICE_NAME }}" \
+            --desired-count 0
+
+          aws ecs wait services-stable \
+            --cluster "${{ env.ECS_CLUSTER_NAME }}" \
+            --services "${{ env.ECS_SERVICE_NAME }}"
+
+          aws ecs update-service \
+            --cluster "${{ env.ECS_CLUSTER_NAME }}" \
+            --service "${{ env.ECS_SERVICE_NAME }}" \
+            --desired-count 1 \
             --force-new-deployment
 
           aws ecs wait services-stable \
