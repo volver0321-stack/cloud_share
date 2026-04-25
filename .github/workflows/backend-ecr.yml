@@ -17,6 +17,8 @@ permissions:
 env:
   AWS_REGION: ap-northeast-1
   ECR_REPOSITORY: cloud-share-backend-dev
+  ECS_CLUSTER_NAME: cloud-share-dev-cluster
+  ECS_SERVICE_NAME: cloud-share-dev-backend-service
 
 jobs:
   build-and-push:
@@ -56,26 +58,38 @@ jobs:
           docker push "${{ steps.image.outputs.sha_tag }}"
           docker push "${{ steps.image.outputs.latest_tag }}"
 
-  deploy-to-ec2:
-    runs-on: ubuntu-latest
-    needs: build-and-push
-
-    steps:
-      - name: Prepare SSH key
+      # ECS deployment: refresh the service so it pulls the newly pushed latest image.
+      - name: Deploy backend service to ECS
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/ec2_key
-          chmod 600 ~/.ssh/ec2_key
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+          aws ecs update-service \
+            --cluster "${{ env.ECS_CLUSTER_NAME }}" \
+            --service "${{ env.ECS_SERVICE_NAME }}" \
+            --force-new-deployment
 
-      - name: Deploy backend on EC2
-        run: |
-          ssh -i ~/.ssh/ec2_key "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" <<'EOF'
-            set -e
-            cd ~/cloud_share
-            git pull origin master
-            aws ecr get-login-password --region ap-northeast-1 \
-              | docker login --username AWS --password-stdin 952409746891.dkr.ecr.ap-northeast-1.amazonaws.com
-            docker compose --env-file .env.backend.aws -f docker-compose.backend.ecr.yml up -d --pull always
-            docker compose --env-file .env.backend.aws -f docker-compose.backend.ecr.yml ps
-          EOF
+          aws ecs wait services-stable \
+            --cluster "${{ env.ECS_CLUSTER_NAME }}" \
+            --services "${{ env.ECS_SERVICE_NAME }}"
+
+  # deploy-to-ec2:
+  #   runs-on: ubuntu-latest
+  #   needs: build-and-push
+  #
+  #   steps:
+  #     - name: Prepare SSH key
+  #       run: |
+  #         mkdir -p ~/.ssh
+  #         printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/ec2_key
+  #         chmod 600 ~/.ssh/ec2_key
+  #         ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+  #
+  #     - name: Deploy backend on EC2
+  #       run: |
+  #         ssh -i ~/.ssh/ec2_key "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" <<'EOF'
+  #           set -e
+  #           cd ~/cloud_share
+  #           git pull origin master
+  #           aws ecr get-login-password --region ap-northeast-1 \
+  #             | docker login --username AWS --password-stdin 952409746891.dkr.ecr.ap-northeast-1.amazonaws.com
+  #           docker compose --env-file .env.backend.aws -f docker-compose.backend.ecr.yml up -d --pull always
+  #           docker compose --env-file .env.backend.aws -f docker-compose.backend.ecr.yml ps
+  #         EOF
