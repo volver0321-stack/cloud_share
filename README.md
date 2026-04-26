@@ -59,15 +59,29 @@ Cloud Share は、ファイルをアップロードし、共有リンクを通�
 
 ## ■ 主な機能
 
-| Dashboard | File Management |
-| ---- | ---- |
-| ![Dashboard](frontend/src/assets/Dashboard1.png) | <video src="docs/movie/file_upload.mp4" controls width="100%"></video> |
-| アップロード済みファイルや利用状況を確認できます。 | ファイルのアップロード、一覧表示、削除、公開リンク作成ができます。 |
+### Dashboard
 
-| Public Share | Payment |
-| ---- | ---- |
-| ![Public Share](docs/images/file_sharelink.png) | <video src="docs/movie/stripe_test.mp4" controls width="100%"></video> |
-| 公開設定されたファイルは、共有リンク経由で閲覧できます。 | Stripe Checkout を利用して決済フローを実装しています。 |
+<img src="frontend/src/assets/Dashboard1.png" alt="Dashboard" width="100%">
+
+アップロード済みファイルや利用状況を確認できます。
+
+### File Management
+
+<img src="docs/movie/file_upload1.gif" alt="File Upload" width="100%">
+
+ファイルのアップロード、一覧表示、削除、公開リンク作成ができます。
+
+### Public Share
+
+<img src="docs/images/file_sharelink.png" alt="Public Share" width="100%">
+
+公開設定されたファイルは、共有リンク経由で閲覧できます。
+
+### Payment
+
+<img src="docs/movie/stripe_test.gif" alt="Stripe Payment" width="100%">
+
+Stripe Checkout を利用して決済フローを実装しています。
 
 ## ■ 使用技術
 
