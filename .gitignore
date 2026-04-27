@@ -1,8 +1,3 @@
 .env
 .env.*
-!.env.example
-!.env.dev.example
-!.env.backend.aws.example
-!.env.local-prod.example
-!.env.prod.example
 .DS_Store
