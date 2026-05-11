@@ -28,6 +28,7 @@ import { useUserCredit } from '@/hooks/useUserCredit';
 import apiEndpoints from '@/util/apiEndpoint';
 import UploadBox from '@/components/UploadBox';
 import type { FileMetaData, PaymentHistory } from '@/types/api';
+import { extractArrayData } from '@/util/extractArrayData';
 import {
   formatAmount,
   formatDate,
@@ -82,8 +83,28 @@ export default function Dashboard() {
           fetchUserCredits(),
         ]);
 
-        setFiles(filesResponse.data);
-        setPayments(paymentsResponse.data);
+        const nextFiles = extractArrayData<FileMetaData>(filesResponse.data, [
+          'files',
+          'data',
+        ]);
+        const nextPayments = extractArrayData<PaymentHistory>(
+          paymentsResponse.data,
+          ['payments', 'data'],
+        );
+
+        if (!Array.isArray(filesResponse.data)) {
+          console.error('Unexpected files response shape:', filesResponse.data);
+        }
+
+        if (!Array.isArray(paymentsResponse.data)) {
+          console.error(
+            'Unexpected payments response shape:',
+            paymentsResponse.data,
+          );
+        }
+
+        setFiles(nextFiles);
+        setPayments(nextPayments);
       } catch (error) {
         console.error('Failed to fetch dashboard data:', error);
         toast.error('ダッシュボード情報の取得に失敗しました。');
@@ -156,7 +177,16 @@ export default function Dashboard() {
         },
       );
 
-      setFiles(filesResponse.data);
+      const nextFiles = extractArrayData<FileMetaData>(filesResponse.data, [
+        'files',
+        'data',
+      ]);
+
+      if (!Array.isArray(filesResponse.data)) {
+        console.error('Unexpected files response shape:', filesResponse.data);
+      }
+
+      setFiles(nextFiles);
       setSelectedFiles([]);
       setMessage('ファイルが正常にアップロードされました。');
       setMessageType('success');

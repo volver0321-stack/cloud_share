@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import apiEndpoints from '@/util/apiEndpoint';
 import DeleteDialog from '@/components/DeleteDialog';
 import ShareDialog from '@/components/ShareDialog';
+import { extractArrayData } from '@/util/extractArrayData';
 
 const Myfiles = () => {
   type FileMetaData = {
@@ -91,7 +92,16 @@ const Myfiles = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.status === 200) {
-        setFiles(response.data);
+        const nextFiles = extractArrayData<FileMetaData>(response.data, [
+          'files',
+          'data',
+        ]);
+
+        if (!Array.isArray(response.data)) {
+          console.error('Unexpected files response shape:', response.data);
+        }
+
+        setFiles(nextFiles);
       }
     } catch (error) {
       console.error('Error fetching files:', error);

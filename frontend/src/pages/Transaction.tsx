@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { PaymentHistory } from '@/types/api';
 import { formatAmount, formatDate, statusVariant } from '@/util/formatters';
+import { extractArrayData } from '@/util/extractArrayData';
 
 const Transaction = () => {
   const [payments, setPayments] = useState<PaymentHistory[]>([]);
@@ -46,7 +47,19 @@ const Transaction = () => {
           },
         );
 
-        setPayments(response.data);
+        const nextPayments = extractArrayData<PaymentHistory>(response.data, [
+          'payments',
+          'data',
+        ]);
+
+        if (!Array.isArray(response.data)) {
+          console.error(
+            'Unexpected payments response shape:',
+            response.data,
+          );
+        }
+
+        setPayments(nextPayments);
       } catch (error) {
         console.error('Failed to fetch payment history:', error);
         toast.error('取引履歴の取得に失敗しました。');
